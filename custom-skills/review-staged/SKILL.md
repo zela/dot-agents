@@ -48,10 +48,18 @@ description: Review the staged diff, or a branch range the user names, stress-te
    - Notes: Unsure and UNRESOLVED findings (with the evidence that each one lacks)
    - Spec gaps not fixed (only when a spec existed; with what blocks each: a file outside the list, or a decision the spec does not make)
 
-   Then propose the commits.
+   Then propose the commits. If step 7 records the review in a plan session doc, propose that commit last.
 
 **STOP — hard gate. End the turn here.** Step 6's report is the deliverable. Do not start step 7 in the same turn, do not stage, do not commit, do not ask "shall I commit?" and answer yourself. Wait for a new user message.
 
 7. Resume only on explicit instruction to commit. Approval of the *findings* is not approval to commit. The words "looks good" or "nice", or silence on the report, are not commit instructions. Then: granular conventional commits (feat/fix/refactor/docs/test), one concern per commit.
+
+   If a plan session doc under `docs/` covered the change in step 1, record the review in that doc. Do these steps after the other commits:
+   - Write one line in the doc's head block, under the bold lines that follow the title: `**Reviewed:** <YYYY-MM-DD>, review-staged, up to <short SHA>. Open: <each item from Notes and from Spec gaps not fixed, or "none">.`
+   - For the SHA, use HEAD after the other commits of this step. It is the last commit that the review covers.
+   - If the doc already has a `**Reviewed:**` line, replace it.
+   - Commit the line on its own, as the last commit.
+
+   `ship-session` reads the `**Reviewed:**` line in its step 0.
 
 Be terse throughout.

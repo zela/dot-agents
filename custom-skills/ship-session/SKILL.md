@@ -30,7 +30,9 @@ One question, before the gates: has the work been through a review — `code-rev
 
 Ask it because **the gates in step 1 pass on broken code, routinely.** Typecheck, lint, and a green suite are indifferent to three kinds of defect. A pane can highlight the wrong passage. The developer can forget a state reset, so a stale target survives into the next draft. A control label can contradict what the control does. None of those are type errors, and a plan can carry a full column of ticked acceptance boxes while all three are live.
 
-If nothing has reviewed it: do not refuse, and do not start reviewing it yourself — that is the other skill's job and this one stays small. Say so in the report and **leave the status one notch below done**, in the index's own vocabulary. "Gates green, unreviewed" is a true status. "Done" is not.
+Look first for a `**Reviewed:**` line in the session doc's head block. `review-staged` writes it when it commits. The line gives the date, the last commit that the review covers, and the items that the review left open. If the line exists, run `git diff --name-only <SHA>` and `git ls-files --others --exclude-standard`. Each path in those lists that is not a doc (`.md`, `.mdx`, `.txt`, `.rst`) changed after the review, so the review does not cover it. Copy each open item from the line into your report. Ask the question only when the line is missing.
+
+If nothing has reviewed it, or code changed after the review: do not refuse, and do not start reviewing it yourself. That is the other skill's job, and this one stays small. Say so in the report and **leave the status one notch below done**, in the index's own vocabulary. "Gates green, unreviewed" is a true status. "Done" is not.
 
 ### 1. Make sure before you tick
 
@@ -48,6 +50,7 @@ Rewrite the session doc **in place**, from forward plan into as-built reference,
 
 - Future → past tense: "will extract" → "extracts". "Files to create" → the real files, with paths.
 - Planned specifics → what actually shipped: real function and module names, the approach taken, test counts.
+- Keep the `**Reviewed:**` line as it is. It records the shipped code, not the plan.
 - Record **deviations from the plan** and **gotchas hit**. These are the highest-value lines in the doc — a later session learns from them, and they are the first thing lost if you rush.
 - Run `lesson-record` for each gotcha or deviation that meets its bar. Tell `lesson-record` to report a check (a test or a lint rule), not to write it. List each reported check in your report.
 
