@@ -28,6 +28,7 @@ Defensive framing only: identify the pattern, the production impact, the remedia
 
 - Credential hygiene: hardcoded keys/tokens, credentials in committed env files or logs.
 - Data into interpreters/sinks: SQL/shell from request data, HTML sinks fed by user content (XSS — raw-HTML markdown renderers, `dangerouslySetInnerHTML` without sanitization), dynamic execution, path traversal.
+- Destructive derived paths: a delete, move or overwrite whose target is computed from a value (an argument, an env var, a manifest, another process's output). Trust follows who wrote the value, not the channel that carried it. The safe call resolves symlinks. It confirms that the target is below an allowlisted root, never the root itself. Before the call, it confirms that the caller owns the target. On refusal, it stops and does not try a broader path.
 - Access control: server actions without server-side identity checks, auth enforced only client-side, object access by ID without ownership (IDOR), missing CSRF on state-changing routes.
 - Input contracts: API boundaries trusting request/response bodies without schema validation, file upload without type/size limits, mass assignment.
 - Production config: overly broad CORS with credentials, missing CSP / hardening headers on sensitive surfaces, cookies missing `HttpOnly`/`Secure`/`SameSite`, debug enabled in prod, source maps served publicly.

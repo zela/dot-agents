@@ -32,6 +32,7 @@ Only edit when the user asks to **implement, fix, optimize, apply, refactor, or 
 - Does the change preserve **output ordering, object identity, and mutation semantics** that callers can rely on?
 - For DB batching: does it preserve **auth, tenant, soft-delete, pagination, filters**?
 - For caches: is there a valid invalidation strategy?
+- For caches: does the key hold every input that the response varies on (user, tenant, locale, permissions, feature flags)? A key without the user serves one user's data to another.
 
 ## Common transformations
 

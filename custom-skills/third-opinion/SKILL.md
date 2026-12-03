@@ -27,7 +27,7 @@ To find a fact, use grep or `--help` instead.
    - If the user names a model, pass a model flag. Otherwise, pass no model flag.
 2. **Write the brief.** Make a new directory outside the repository: the host's scratch directory, or `mktemp -d`. The commands in step 3 call its path `DIR`. Write the prompt to `prompt.txt` in `DIR`. The other model does not see this conversation. Make the brief self-contained:
    - One question, and the decision that the answer feeds.
-   - The context, the options under consideration, and their trade-offs, without your preference.
+   - The context, the options under consideration, and their trade-offs, without your preference. Keep the evidence against your preferred option: a caller, a guard, a test, a failed run.
    - A request for the strongest objection, not for approval.
    - The files to read, as paths from the repository root.
    - For a problem that resisted two attempts: the reproduction, the evidence, and each approach that failed.
