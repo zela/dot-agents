@@ -20,6 +20,7 @@ W, CASES, RUNS, WORKERS = Path(sys.argv[1]), Path(sys.argv[2]), int(sys.argv[3])
 SKILL = Path.home() / "dot-agents/custom-skills/craft"
 EDITS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
 TIMEOUT = 240
+MODEL = "claude-opus-5-5"
 
 
 def run_case(case: dict, n: int) -> dict:
@@ -27,7 +28,7 @@ def run_case(case: dict, n: int) -> dict:
     proj = root / "project"
     shutil.copytree(W / "fixtures2" / case["fixture"], proj, symlinks=True)
     shutil.copytree(SKILL, proj / ".claude/skills/craft")
-    cmd = ["claude", "-p", case["query"], "--model", "claude-opus-5-5", "--output-format", "stream-json", "--verbose",
+    cmd = ["claude", "-p", case["query"], "--model", MODEL, "--output-format", "stream-json", "--verbose",
            "--no-session-persistence", "--allowedTools", "Read", "Glob", "Grep", "Skill"]
     env = {k: v for k, v in os.environ.items() if k != "CLAUDECODE"}
     proc = subprocess.Popen(cmd, cwd=proj, env=env, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
@@ -67,9 +68,12 @@ def run_case(case: dict, n: int) -> dict:
 cases = json.loads(CASES.read_text())
 (W / "trigger-real").mkdir(exist_ok=True)
 jobs = [(c, n) for c in cases for n in range(1, RUNS + 1)]
+# Trigger rates move between CLI versions with no skill change, so a result without the version is not comparable.
+version = subprocess.run(["claude", "--version"], capture_output=True, text=True, check=True).stdout.strip()
 with ThreadPoolExecutor(WORKERS) as pool:
     results = list(pool.map(lambda j: run_case(*j), jobs))
-(W / "trigger-real" / "results.json").write_text(json.dumps(results, indent=2))
+(W / "trigger-real" / "results.json").write_text(json.dumps({"claude": version, "model": MODEL, "results": results}, indent=2))
+print(f"claude {version}  model {MODEL}")
 for c in cases:
     rs = [r for r in results if r["id"] == c["id"]]
     hits = sum(r["triggered"] for r in rs)
