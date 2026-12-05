@@ -8,10 +8,17 @@
 #   silently. With no one to answer (claude -p), an ask is a denial.
 # Plain `git push` is allowed: AGENTS.md permits a push that the user asked for.
 # Only force pushes are blocked.
+# A worktree session that holds the parallel-sessions commit grant is started
+# as `AGENT_COMMIT_BRANCH=<branch> claude`. Its `git commit` skips the ask when
+# the hook's cwd is on that branch and the command holds no directory,
+# repository or branch change. The agent cannot set the variable: a Bash
+# `export` does not reach the hook's environment.
 #
 # Wired from ~/.claude/settings.json. Test:
 #   echo '{"tool_input":{"command":"git clean -fd"}}' | hooks/block-dangerous-git.sh ; echo $?
 # Expect exit 2 and a BLOCKED line on stderr.
+#   echo '{"tool_input":{"command":"git commit -m x"},"cwd":"<checkout on b>"}' | AGENT_COMMIT_BRANCH=b hooks/block-dangerous-git.sh
+# Expect no output. With `cd .. && git commit`, or on another branch, expect the ask.
 
 INPUT=$(cat)
 COMMAND=$(printf '%s' "$INPUT" | jq -r '.tool_input.command // empty')
@@ -41,6 +48,7 @@ fi
 # Git global options sit between `git` and the subcommand (git -C dir commit),
 # so collapse them before matching: the patterns expect `git <subcommand>`.
 GITOPTS='((-C|-c)[[:space:]]+[^[:space:]]+|--(git-dir|work-tree|namespace|exec-path|config-env)(=|[[:space:]]+)[^[:space:]]+|--no-pager|--paginate|-p|-P|--bare|--no-replace-objects|--literal-pathspecs|--no-optional-locks)'
+GRANT_SCAN=$SCAN
 SCAN=$(printf '%s' "$SCAN" | sed -E "s/git([[:space:]]+$GITOPTS)+[[:space:]]+/git /g")
 
 BLOCKED_PATTERNS=(
@@ -52,10 +60,23 @@ BLOCKED_PATTERNS=(
   'git stash (drop|clear)'
 )
 
+COMMIT_PATTERN='git commit([^-[:alnum:]]|$)'
 ASK_PATTERNS=(
-  'git commit([^-[:alnum:]]|$)'
+  "$COMMIT_PATTERN"
   'git reset --hard'
 )
+
+# The parallel-sessions commit grant. The checks read the scan text before the
+# option collapse, so quoted data is blanked as for the patterns, while a `cd`
+# inside a string that a shell runs is still seen. Any `cd` word, `-C` or
+# GIT_DIR voids the grant: a false ask is cheap, a commit elsewhere is not.
+commit_granted() {
+  local cwd
+  case "${AGENT_COMMIT_BRANCH:-}" in ''|main|master) return 1 ;; esac
+  printf '%s' "$GRANT_SCAN" | grep -qE "(^|[^[:alnum:]_.-])(cd|pushd)([^[:alnum:]_.-]|\$)|(^|[[:space:]])(-C|--git-dir|--work-tree)([[:space:]=]|\$)|(^|[^[:alnum:]_])GIT_(DIR|WORK_TREE)=|git([[:space:]]+$GITOPTS)*[[:space:]]+(checkout|switch|worktree|rebase|merge|symbolic-ref|update-ref|push)([[:space:]]|\$)" && return 1
+  cwd=$(printf '%s' "$INPUT" | jq -r '.cwd // empty')
+  [ -n "$cwd" ] && [ "$(git -C "$cwd" branch --show-current 2>/dev/null)" = "$AGENT_COMMIT_BRANCH" ]
+}
 
 # BLOCKED wins over ASK, so a chain that holds both is blocked.
 for pattern in "${BLOCKED_PATTERNS[@]}"; do
@@ -67,6 +88,7 @@ done
 
 for pattern in "${ASK_PATTERNS[@]}"; do
   if printf '%s' "$SCAN" | grep -qE "$pattern"; then
+    [ "$pattern" = "$COMMIT_PATTERN" ] && commit_granted && continue
     jq -n --arg r "dot-agents guard: this command matches '$pattern' and needs your approval." \
       '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "ask", permissionDecisionReason: $r}}'
     exit 0
