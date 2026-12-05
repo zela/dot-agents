@@ -1,6 +1,6 @@
 # Reading the scores
 
-`scripts/check-changed.sh` runs [crapper](https://github.com/unclebob/crapper) and [dryer](https://github.com/unclebob/dryer) on the TypeScript and JavaScript source files that changed. It skips test files and `.d.ts` files. It does not score `.astro` components or Python. dryer reads `.ts`, `.tsx`, `.mts` and `.cts` only, so it finds no duplicates in JavaScript files.
+`scripts/check-changed.sh` runs [crapper](https://github.com/unclebob/crapper) and [dryer](https://github.com/unclebob/dryer) on the TypeScript and JavaScript source files that changed. It skips test files and `.d.ts` files. It does not score `.astro` components or Python. dryer reads `.ts`, `.tsx`, `.mts` and `.cts` only, so it finds no duplicates in JavaScript files. Then it runs `fallow audit` on the same change. See [Fallow audit](#fallow-audit).
 
 ## Before you run it
 
@@ -11,7 +11,7 @@
 - The script runs the tests related to the changed files (`vitest run --changed`). It runs them in each package that has a coverage setup, the root included. A run leaves out the tests of each package inside it that has its own coverage setup. If those tests take minutes in this project, ask the user first. Under `AGENTS.md`, that run is a heavy operation.
 - The script turns off the project's coverage thresholds. If the script says that Vitest failed in a package, read the Vitest output and fix the cause. Then run the script again before you read the scores.
 - The script writes `coverage/craft/` and `.metrics/`. Both are generated output. Keep them out of every commit.
-- Exit 3 means that crapper or dryer is not on `PATH`. Give the user the lines that the script prints. Then do the other Right items by hand. The user installs the tools.
+- Exit 3 means that crapper, dryer, fallow or jq is not on `PATH`. Give the user the lines that the script prints. Then do the other Right items by hand. The user installs the tools.
 - A warning about other `lcov.info` reports means that crapper also reads them. For a file that is in two reports, one report replaces the other. As a result, the scores can be stale. Name the files to the user. The user decides whether to remove them.
 
 ## CRAP
@@ -32,3 +32,15 @@ Each pair scores 0.82 or more (the dryer default) and has at least one side in a
 - If the changed side repeats an existing function, call or extend the existing function.
 - If both sides changed, extract the shared part.
 - If the two sides share a shape but encode different decisions, leave them. Two validators for different inputs are an example. Give the reason in the Right note. A wrong abstraction costs more than a coincidental copy.
+
+## Fallow audit
+
+[fallow](https://fallow.tools/docs/) compares the change with its base: `HEAD` for the working tree and untracked files, or the merge base for `--since`. The script prints only the findings that the change introduced, and the complexity findings that it made worse. The scope is every changed file that fallow reads, so it includes test files and `.astro` components. A duplicate line shows one region: the blocks that repeat each other, with their line ranges.
+
+- The verdict is advice. `fail` means that a finding has `error` severity. It does not block the work.
+- A `dead code` line is a lead. Search for the name by string before you delete it. Fallow does not see an alias that only a bundler config defines, nor a script that a person runs by hand.
+- A `worsened` line names a function that was over a threshold before the change and is worse after it. Do not add to it. Split the part that you added, or name it in the Right note.
+- Act on a `duplicate` line by the rules in [Duplicates](#duplicates). Dryer runs on the same change, so you can compare the two tools. Report in the Right note which duplicates only one of them found.
+- If the project has its own fallow config (`.fallowrc.json`, `.fallowrc.jsonc`, `fallow.toml` or `.fallow.toml`), the script uses it instead of [assets/fallow.json](../assets/fallow.json). Fallow accepts only relative `extends` paths, so a project config copies the shared settings that it needs.
+- The shared config turns off two sources of noise. `ignoreExportsUsedInFile` drops an export that its own file uses. The `complexity-crap` rule is off because fallow estimates coverage from test imports, and crapper scores CRAP from measured coverage.
+- If the script prints `craft: fallow exited` with a code of 2 or more, fallow could not run. A shallow clone and an invalid config are two causes. Read the lines above it.

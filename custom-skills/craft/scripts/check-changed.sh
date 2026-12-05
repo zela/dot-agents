@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# CRAP scores and structural duplicates for the TypeScript/JavaScript files
-# changed in this project. Run it from the project root (where package.json is).
+# CRAP scores, structural duplicates and a fallow audit for the TypeScript/JavaScript
+# files changed in this project. Run it from the project root (where package.json is).
 #
 # Usage:
 #   check-changed.sh               # working tree against HEAD, plus untracked files
@@ -31,10 +31,20 @@ missing=""
 for tool in crapper dryer; do
   command -v "$tool" >/dev/null || missing="$missing $tool"
 done
-if [ -n "$missing" ]; then
-  echo "craft: not on PATH:$missing" >&2
-  # The pins live in ~/dot-agents/upstream-tools.txt; bootstrap.sh installs them.
-  echo "craft: the user installs them with: ~/dot-agents/scripts/agent-tools.sh install" >&2
+# Homebrew, not npm: a global npm package lives under one nvm Node version.
+brew_missing=""
+for tool in fallow jq; do
+  command -v "$tool" >/dev/null || brew_missing="$brew_missing $tool"
+done
+if [ -n "$missing$brew_missing" ]; then
+  echo "craft: not on PATH:$missing$brew_missing" >&2
+  if [ -n "$missing" ]; then
+    # The pins live in ~/dot-agents/upstream-tools.txt; bootstrap.sh installs them.
+    echo "craft: the user installs$missing with: ~/dot-agents/scripts/agent-tools.sh install" >&2
+  fi
+  if [ -n "$brew_missing" ]; then
+    echo "craft: the user installs$brew_missing with: brew install$brew_missing" >&2
+  fi
   exit 3
 fi
 
@@ -222,3 +232,41 @@ dryer "${all[@]}" | awk -v list="$list" '
     }
   }
   END { if (!found) print "No duplicate candidates touch the changed files." }'
+
+echo
+echo "== fallow audit: findings that this change introduced or worsened"
+# A project config replaces the shared one. Its extends cannot name the shared
+# file, because fallow accepts relative extends paths only.
+config=(-c "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/assets/fallow.json")
+for f in .fallowrc.json .fallowrc.jsonc fallow.toml .fallow.toml; do
+  if [ -f "$f" ]; then config=(); fi
+done
+report=$(mktemp)
+errors=$(mktemp)
+tmp+=("$report" "$errors")
+# Exit 1 is a fail verdict, which the report carries. --no-cache: a cached run writes .fallow/.
+status=0
+fallow audit --base "$base" --no-cache ${config[@]+"${config[@]}"} --format json \
+  >"$report" 2>"$errors" || status=$?
+if [ "$status" -gt 1 ]; then
+  cat "$errors" >&2
+  echo "craft: fallow exited $status" >&2
+else
+  jq -r '
+    def name: .export_name // .package_name // .member_name // .name // "";
+    .verdict as $verdict
+    | [(.dead_code | to_entries[] | .key as $rule | (.value | arrays[])
+      | select(.introduced == true)
+      | "dead code   \($rule)  \(.path // "")\(if .line then ":\(.line)" else "" end)  \(name)"),
+    (.complexity.findings // [] | .[]
+      | select(.introduced == true or .attribution == "worsened")
+      | "complexity  \(.attribution)  \(.path):\(.line)  \(.name)  cyclomatic \(.cyclomatic), cognitive \(.cognitive), \(.line_count) lines"
+        + ([.worsened_metrics // [] | .[] | select(.metric != "crap") | "\(.metric) \(.base)→\(.head)"]
+           | if length > 0 then "  (" + join(", ") + ")" else "" end)),
+    (.duplication.clone_regions // [] | .[]
+      | select(.introduced == true)
+      | "duplicate   " + ([.instances[] | "\(.file):\(.start_line)-\(.end_line)"] | join("  ")))]
+    | "verdict: \($verdict)",
+      (if length == 0 then "No findings that this change introduced or worsened." else .[] end)
+  ' "$report"
+fi

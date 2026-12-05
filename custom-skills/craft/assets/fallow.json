@@ -1,0 +1,6 @@
+{
+  "ignoreExportsUsedInFile": true,
+  "rules": {
+    "complexity-crap": "off"
+  }
+}
