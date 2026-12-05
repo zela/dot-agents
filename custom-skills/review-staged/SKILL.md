@@ -4,6 +4,14 @@ disable-model-invocation: true
 description: Review the staged diff, or a branch range the user names, stress-test each finding against the source or a live system, fix only the survivors, then commit granularly. Use when the user asks to review staged changes, review `git diff --staged`, check what is staged before you commit, or mentions "review-staged".
 ---
 
+**Self-review** applies when all of these are true:
+
+- The user names a branch range.
+- The plan session doc of that branch has `**Review tier:** low` or `medium`.
+- The project's `parallel-sessions` doc grants commit approval to worktree sessions (its rule 8).
+
+Then § Self-review changes steps 3, 6 and 7. Every other review follows the steps as written.
+
 1. If every path in the diff is a doc (`.md`, `.mdx`, `.txt`, `.rst`), skip `code-review`. The Prose and Writing subagents that follow are the reviewers. Otherwise, invoke the `code-review` skill. Target the staged paths explicitly (`git diff --staged --name-only`). Never target "the current diff", which can pull in unstaged work. When the user names a branch range instead (for example `main...HEAD`, for a branch whose work is already committed), target that range and skip the staged-path rules. Pass through any requested effort level. If a file is partly staged, discard findings that land on unstaged hunks. They are not what you are about to commit. Where `code-review` is unavailable, list candidates directly.
 
    Its output is candidates, not conclusions.
@@ -50,7 +58,7 @@ description: Review the staged diff, or a branch range the user names, stress-te
 
    Then propose the commits. If step 7 records the review in a plan session doc, propose that commit last.
 
-**STOP — hard gate. End the turn here.** Step 6's report is the deliverable. Do not start step 7 in the same turn, do not stage, do not commit, do not ask "shall I commit?" and answer yourself. Wait for a new user message.
+**STOP — hard gate.** Outside self-review, end the turn here. Step 6's report is the deliverable. Do not start step 7 in the same turn, do not stage, do not commit, do not ask "shall I commit?" and answer yourself. Wait for a new user message.
 
 7. Resume only on explicit instruction to commit. Approval of the *findings* is not approval to commit. The words "looks good" or "nice", or silence on the report, are not commit instructions. Then: granular conventional commits (feat/fix/refactor/docs/test), one concern per commit.
 
@@ -61,5 +69,31 @@ description: Review the staged diff, or a branch range the user names, stress-te
    - Commit the line on its own, as the last commit.
 
    `ship-session` reads the `**Reviewed:**` line in its step 0.
+
+## Self-review
+
+The user is not in the loop.
+
+- **Rounds.** A round is steps 1–5, then the commits of step 7. After a round that fixed something, run one more round on the new commits only. After round 3, put the findings that remain in the report, unfixed.
+- **Step 3 fixes only small changes.** If a fix meets every condition that follows, make the fix:
+  - About 10 changed lines or fewer.
+  - Only files that the branch already touches.
+  - No change to a fixed contract.
+  - No change to an existing test expectation.
+
+  Put each other finding that survives step 3 under Notes, with its fix size and the condition that it fails.
+- **Protected subjects go to the user.** Never fix a finding on a protected subject (the list in step 2), whether it REPRODUCES or is UNRESOLVED. Put it under Needs you. The branch then counts as high at the join.
+- **Decisions.** Check each entry under `## Decisions taken in session` in the session doc against the stop list in `parallel-sessions` rule 11. An entry that the stop list gives to the user is a finding. Put it under Needs you. Copy each unanswered item under `## Open questions` to Needs you too.
+- **Step 6 writes the report to a file and continues.** Write it to the project's evidence directory (`parallel-sessions` rule 3), named after the session doc: `<plan><letter>-review.md`. Use these sections, in this order:
+  1. Needs you.
+  2. Decisions taken: each entry, with "ok" or a pointer to its Needs-you item.
+  3. Fixed.
+  4. True but not worth it.
+  5. Notes.
+  6. Spec gaps not fixed.
+  7. Acceptance.
+
+  Under Acceptance, give the checks of step 5 and the session doc's acceptance checks that cost nothing, each with its command and result. Leave out the items marked **(join)**. List a paid check as not run.
+- **Step 7 runs without a commit instruction.** Commit the fixes of each round as step 7 says. After the last round, commit the report. Then commit the `**Reviewed:**` line last, with `Open:` set to the path of the report. End with a chat message that gives the report's path and lists the Needs-you items.
 
 Be terse throughout.
