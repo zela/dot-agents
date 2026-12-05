@@ -237,6 +237,14 @@ if command -v uv >/dev/null; then
 else
     echo "  ⚠ uv not found, tools not installed (brew install uv)"
 fi
+# fallow ships through npm and Homebrew, not uv; a global npm package follows the active nvm Node.
+if command -v fallow >/dev/null; then
+    echo "  ✓ fallow $(fallow --version | awk '{print $2}')"
+elif command -v brew >/dev/null; then
+    brew install fallow || echo "  ✗ fallow install failed. Run brew install fallow."
+else
+    echo "  ⚠ fallow not installed (brew install fallow)"
+fi
 GLOBAL_IGNORE=$(git config --global core.excludesFile)
 if [ -n "$GLOBAL_IGNORE" ]; then
     GLOBAL_IGNORE="${GLOBAL_IGNORE/#\~/$HOME}"

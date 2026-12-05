@@ -180,6 +180,8 @@ A change to the hook wiring takes effect in a new session.
 
 Some skills call command-line tools. `craft` calls [crapper](https://github.com/unclebob/crapper) (CRAP score per function) and [dryer](https://github.com/unclebob/dryer) (structural duplication). `upstream-tools.txt` pins each tool to a commit, because a skill depends on the tool's output format. `bootstrap.sh` installs the pinned commits with `uv tool install`. It also adds `.metrics/` and `coverage/craft/`, the tools' generated output, to the global gitignore.
 
+`craft` also calls [fallow](https://fallow.tools/docs/) (`fallow audit`: what a change introduced or made worse) and `jq`. `bootstrap.sh` installs fallow with Homebrew and does not pin it. A global npm install would live under one nvm Node version. `craft` reads fallow's JSON report, so after a `brew upgrade fallow`, run the `craft` script once on a real change.
+
 ```bash
 scripts/agent-tools.sh check            # Compare each pin with upstream HEAD and print a compare link
 scripts/agent-tools.sh update [name]    # Move pins to upstream HEAD and reinstall
