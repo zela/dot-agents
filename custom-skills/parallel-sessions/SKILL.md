@@ -46,8 +46,9 @@ The project doc gives these values. A rule below that names one of them reads it
 4. Do not edit the shared docs. Write the change you need under `## Notes for the join` in your own session doc.
 5. Do not change a fixed contract. If you need a change, stop and ask the user.
 6. Do not add a dependency or a migration unless your doc says so. Two branches that both change the lockfile, or both take the next migration number, conflict at the join.
-7. Do not deploy, and do not write to a remote system that the project doc names. A paid run needs the user's approval for that run.
+7. Do not deploy, and do not write to a remote system that the project doc names. If a project hook enforces a budget envelope (a spending limit) that the user set for this session, run a paid run inside the envelope without asking. Outside the envelope, or with no envelope, a paid run needs the user's approval for that run. Never set or raise the envelope yourself.
 8. If the project doc grants commit approval for worktree sessions, commit on your own branch without asking. The grant covers only your own branch. A commit to `main`, a push, a merge, a rebase of another branch and a commit on any other branch each still need the user's approval for that action.
+   - Run each `git commit` from your own checkout, with no directory, repository or branch change in the same command. If the user started the session with `AGENT_COMMIT_BRANCH=<your branch>`, the global git hook does not prompt for such a commit. `hooks/block-dangerous-git.sh` in dot-agents holds the exact checks.
    - Commit each seam when its checks pass.
    - Stage only the paths that you edited, and check `git diff --staged --name-only` before each commit.
    - End the session with a clean tree, except for the links from setup and the helpers that your doc names.

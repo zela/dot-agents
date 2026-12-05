@@ -87,6 +87,7 @@ A plan does not grant permission for destructive actions, external messages, dep
 - Run a heavy operation only with the user's explicit permission for that run. A heavy operation is one that takes minutes, sends many requests to an external service or database, costs money, or regenerates or overwrites data on disk. Examples: a data pipeline, an uncached extraction, a bulk re-import, a long benchmark.
 - Before you ask, name the exact command, what it will overwrite, and the approximate duration. Then wait for a yes.
 - A plan, a skill, or a project document that lists the step does not give permission. A permission for one run does not extend to the next run.
+- One exception covers a heavy operation that costs money: a budget envelope. A budget envelope is a spending limit that the user set and that a hook enforces. Inside the envelope, run the operation without a separate yes. Outside it, ask. Never set or raise an envelope yourself.
 
 ## Context Hygiene
 
