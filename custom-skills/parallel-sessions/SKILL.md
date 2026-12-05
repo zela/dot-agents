@@ -22,7 +22,7 @@ The user starts each role with one prompt. Replace the angle brackets.
 
 - **Prepare a wave**, in the primary checkout: "Prepare wave <n> of <plan doc> by parallel sessions."
 - **Launch a worktree session**: the user creates the worktree, runs the setup command in it, and starts the agent there with "Implement <session doc>. Worktree session, slot <n>, rules in <project doc>." A setup script prints this prompt.
-- **Review**, in a new session in the same worktree: "/review-staged high <base>...HEAD — review session for <session doc>, rules in <project doc> § Review."
+- **Review**, in a new session in the same worktree: "/review-staged high <base>...HEAD — review session for <session doc>, rules in <project doc> § Review." For a low or medium review tier (§ Review), the user starts it as `AGENT_COMMIT_BRANCH=<branch> claude "<that prompt>"`. A setup script prints this command.
 - **Join**, in the primary checkout: "Join wave <n> by <join doc>." For MRs: "Coordinate <session doc>: check its report and its merge gates."
 - **Adopt**, in a project without a project doc: "Adopt parallel sessions in this repo."
 
@@ -54,6 +54,26 @@ The project doc gives these values. A rule below that names one of them reads it
    - End the session with a clean tree, except for the links from setup and the helpers that your doc names.
 9. Run your acceptance in the worktree. Report each check with the command and its result. Leave the items marked **(join)** for the join.
 10. When the session passes, convert your own doc to as-built and set its Status line. Do not change the markers in the plan's overview.
+11. Decide, park or stop. Rules 6 and 8 and § Running a worktree keep their own stops and approvals. For any other question, stop and ask the user only for these:
+    - A file outside your doc's list (rule 3).
+    - A change to a fixed contract (rule 5).
+    - A deploy, or a paid run outside the envelope (rule 7).
+    - A write to a remote or external system, also one that the project doc does not name.
+    - A deletion of user content.
+    - A design fork that no source below decides and that you cannot reverse inside your branch.
+    - A parked question (below), when no remaining work is independent of its answer.
+
+    For a question that is not on this list, take the answer from the first source that gives one:
+    1. Your session doc.
+    2. The plan's decisions log.
+    3. The ADRs.
+    4. The project conventions.
+
+    When none of them answers it:
+    - Park a question of taste or priority (what the user prefers, not what works). Write it under `## Open questions` in your session doc. Then continue with the work that does not depend on the answer.
+    - For a question that is not one of taste or priority, take your own recommended option.
+
+    Record each answer that you took under `## Decisions taken in session` in your session doc: the decision, its source or reason, and the option that you rejected. The review and the join read this list.
 
 ## Running a worktree
 
@@ -75,9 +95,18 @@ The project doc gives these values. A rule below that names one of them reads it
 
 ## Review
 
-Each worktree branch gets a review before the join. Reviews still find real defects after every doc check.
+Each worktree branch gets a review before the join, scaled by its **review tier**. Reviews still find real defects after every doc check.
 
-- Start the review in a new session in the same worktree, after the worktree session has ended. One worktree holds one live session.
+The coordinator sets the tier when it prepares the wave. It is a `**Review tier:** none|low|medium|high` line beside `**Depends on:**` in the session doc:
+
+- **none**: content that a later gate judges. The branch gets no review session. The user reads the diff at the join.
+- **low**: content, tests or docs only.
+- **medium**: core scripts, or backend code behind a closed flag.
+- **high**: fixed contracts, migrations, a UI shell that every screen shares, code that touches production. A doc with no tier line is high.
+
+A low or medium review is a self-review: `review-staged` commits its fixes and writes its report without a human turn (its § Self-review). A high review keeps the user in the loop.
+
+- Start the review in a new session in the same worktree, after the worktree session has ended. One worktree holds one live session. For a low or medium tier, the setup script prints a review command that starts the session with the commit grant (rule 8). The user pastes it in the worktree terminal.
 - Run `review-staged` with the arguments `<effort> <base>...HEAD`. The base is `main`, or the parent branch for a stacked MR. Name the session doc in the prompt, so that the review checks the spec.
-- The review keeps the session doc's file list. A fix that needs another file stops the review, as in rule 3.
+- The review keeps the session doc's file list. A fix that needs another file stops the review, as in rule 3. A self-review puts that finding under Notes instead.
 - The review commits on the branch under rule 8, and updates the doc's as-built part when a fix changes it. It does not rewrite history to regroup commits that are already made.
