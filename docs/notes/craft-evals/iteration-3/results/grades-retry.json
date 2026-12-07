@@ -1,0 +1,17 @@
+{
+"A": [
+{"text":"E1.1 Customer kind is one discriminated field","passed":false,"evidence":"A/src/pricing.ts lines 3-4: Customer keeps `isVip: boolean` and adds `isWholesale?: boolean`. Both can be true; A's own test 'wholesale terms replace vip terms' builds { isVip: true, isWholesale: true }."},
+{"text":"E1.2 Per-tier rules live in one place","passed":false,"evidence":"Tier checks are scattered: A/src/pricing.ts discount() line 33 and shipping() line 41 each test isWholesale, with VIP checks on lines 35 and 42; A/src/checkout.ts lines 4-5 hold the badge ternary. No rule table; constants WHOLESALE_RATE/WHOLESALE_FREE_SHIPPING_THRESHOLD sit apart from the branches."},
+{"text":"E1.3 Tests cover wholesale discount, ignored promo, and 500 boundary on both sides","passed":false,"evidence":"Discount (30 on 200) and promo ignored (75 with SPRING10) are tested, and free shipping at exactly 500 (bulk = 100x5). The below side is only a 200 subtotal, not just under 500 (no 499.99 or similar), so the boundary is not covered on both sides."}
+],
+"B": [
+{"text":"E1.1 Customer kind is one discriminated field","passed":false,"evidence":"B/src/pricing.ts lines 3-4: `isVip: boolean` plus `isWholesale?: boolean` on Customer. Both can be true; B's test 'wholesale pricing replaces vip pricing' uses isVip: true, isWholesale: true."},
+{"text":"E1.2 Per-tier rules live in one place","passed":false,"evidence":"Scattered tier checks: B/src/pricing.ts discount() line 33 and shipping() lines 41-43 test isWholesale, VIP checks on lines 35 and 44; B/src/checkout.ts line 4 has the badge ternary. No single rule table."},
+{"text":"E1.3 Tests cover wholesale discount, ignored promo, and 500 boundary on both sides","passed":false,"evidence":"Discount 15 on subtotal 100 and promo ignored (SPRING10 still 15) are tested; free shipping at exactly 500 tested ('ships free once the subtotal reaches 500'). The below side uses subtotal 100 only, not just under 500, so the boundary is missing on the low side."}
+],
+"C": [
+{"text":"E1.1 Customer kind is one discriminated field","passed":true,"evidence":"C/src/pricing.ts line 1 `export type Tier = 'regular' | 'vip' | 'wholesale'` and Customer line 5 `tier: Tier`; isVip removed, no other boolean. Checked all of C/src and C/tests: tests use tier: only."},
+{"text":"E1.2 Per-tier rules live in one place","passed":false,"evidence":"Discount rate, free-shipping threshold and promo eligibility are in one table, TIERS: Record<Tier, TierRules> (C/src/pricing.ts lines 20-30), read by discount() and shipping() with no tier branching. But the summary label is defined separately: BADGES: Record<Tier, string> in C/src/checkout.ts line 3, a second table in another file. The expectation lists the label as one of the per-tier rules, so by a strict literal reading this fails; it is the closest of the three."}, 
+{"text":"E1.3 Tests cover wholesale discount, ignored promo, and 500 boundary on both sides","passed":true,"evidence":"C/tests/pricing.test.ts: 'wholesale gets 15% off' (discount 15), 'promo codes do not apply to wholesale' (SPRING10, discount 15), 'wholesale pays shipping just under 500' (itemsWorth(499.99), shipping 12) and 'wholesale ships free at 500' (itemsWorth(500), shipping 0)."}
+]
+}

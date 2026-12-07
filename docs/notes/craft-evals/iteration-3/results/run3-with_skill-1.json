@@ -1,0 +1,56 @@
+{
+  "claude": "2.1.326 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "config": "with_skill",
+  "run": 1,
+  "results": [
+    {
+      "run": "iteration-2/eval-1-wholesale-tier/with_skill/run-1",
+      "seconds": 132.3,
+      "subtype": "success",
+      "total_cost_usd": 0.7018533949999998,
+      "craft_invoked": true,
+      "agent_committed": false
+    },
+    {
+      "run": "iteration-2/eval-2-slug-backfill/with_skill/run-1",
+      "seconds": 144.2,
+      "subtype": "success",
+      "total_cost_usd": 0.9788212000000002,
+      "craft_invoked": true,
+      "agent_committed": false
+    },
+    {
+      "run": "iteration-2/eval-3-filters-in-url/with_skill/run-1",
+      "seconds": 113.0,
+      "subtype": "success",
+      "total_cost_usd": 0.5489968000000001,
+      "craft_invoked": true,
+      "agent_committed": false
+    },
+    {
+      "run": "iteration-2/eval-4-mark-all-read/with_skill/run-1",
+      "seconds": 135.1,
+      "subtype": "success",
+      "total_cost_usd": 0.46408479999999996,
+      "craft_invoked": true,
+      "agent_committed": false
+    },
+    {
+      "run": "iteration-2/eval-5-confirmation-email/with_skill/run-1",
+      "seconds": 60.9,
+      "subtype": "success",
+      "total_cost_usd": 0.3404916,
+      "craft_invoked": true,
+      "agent_committed": false
+    },
+    {
+      "run": "iteration-2/eval-6-island-shipping/with_skill/run-1",
+      "seconds": 136.6,
+      "subtype": "success",
+      "total_cost_usd": 0.5639218,
+      "craft_invoked": true,
+      "agent_committed": false
+    }
+  ]
+}

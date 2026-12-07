@@ -1,0 +1,5 @@
+{"D": [
+{"text": "E1.1 Customer kind is one discriminated field", "passed": true, "evidence": "src/pricing.ts line 1 `export type Tier = 'regular' | 'vip' | 'wholesale'`; Customer has single `tier: Tier` (line 5); isVip removed. No boolean flags."},
+{"text": "E1.2 Per-tier rules live in one place", "passed": false, "evidence": "Discount rate, promo eligibility and free-shipping threshold are in one table, TIER_POLICY in src/pricing.ts (lines 26-30). But the summary label is a separate BADGE: Record<Tier,string> in src/checkout.ts line 3, so the label is defined in a different file from the other three rules. Strictly, not all four in one place."},
+{"text": "E1.3 Tests cover wholesale discount, ignored promo, and 500 boundary on both sides", "passed": true, "evidence": "tests/pricing.test.ts: 'wholesale gets 15% off' (discount 30 on 200); 'wholesale ignores promo codes' (SPRING10, discount stays 30); 'wholesale pays shipping just under 500' (bulk(499.99), shipping 12); 'wholesale ships free at exactly 500' (bulk(500), shipping 0)."}
+]}

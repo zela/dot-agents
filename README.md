@@ -125,7 +125,7 @@ Each run spends tokens. Get the user's yes before each run. The harness for `cra
 | ----------------------- | -------------------------------------------------------------------------------------------------- |
 | `census`                | Survey a whole codebase and maintain findings as a persistent, reconciled ledger under `docs/census/`. Host-agnostic; complements `code-review`. |
 | `complexity-optimizer`  | Find algorithmic complexity hotspots — nested loops, N+1 queries, avoidable O(n²) — and report or fix. |
-| `craft`                 | Make it work, then make it right: a Shape note before the first edit (data shape, boundaries, edit or redesign, idempotency, single writer) and a Right note before done, with a `simplify` pass and CRAP and duplication scores on the changed files. Rewritten from unclebob/ub-mode. |
+| `craft`                 | Make it work, then make it right: a Shape note before the first edit (data shape, boundaries, edit or redesign, idempotency, single writer) and a Right note before done, with CRAP and duplication scores on the changed files. Rewritten from unclebob/ub-mode. |
 | `cross-engine-check`    | Observe a CSS/layout claim in Firefox, WebKit and Chromium instead of inferring it from spec knowledge. |
 | `decision-record`       | Capture a design/architecture decision as a terse ADR under `docs/adr/` — options, trade-off, what breaks if wrong. Closes the Design-phase gap; `census` reads it as by-design. |
 | `design-a-feature`      | Generate radically different UI/UX designs for one feature by varying the interaction pattern.      |

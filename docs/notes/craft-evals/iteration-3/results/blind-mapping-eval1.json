@@ -1,0 +1,6 @@
+{
+  "without_skill/run-1": "A",
+  "without_skill/run-2": "B",
+  "with_skill/run-1": "C",
+  "with_skill_nocleanup/run-1": "D"
+}

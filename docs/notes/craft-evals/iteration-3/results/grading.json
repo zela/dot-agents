@@ -1,0 +1,1162 @@
+{
+ "eval-1-wholesale-tier/with_skill/run-1": {
+  "expectations": [
+   {
+    "evidence": "Blind grader: pricing.ts: `export type Tier = 'regular' | 'vip' | 'wholesale'` and `Customer { id; tier: Tier }`; isVip removed.",
+    "passed": true,
+    "text": "E1.1 Customer kind is one discriminated field"
+   },
+   {
+    "evidence": "Blind grader: Discount rate, free-shipping threshold and promo eligibility are in one table `TIERS: Record<Tier, TierRules>` in pricing.ts. The summary label is a separate `BADGES: Record<Tier, string>` in checkout.ts, so the four rules are not in one place (strict reading). Borderline: a lenient grader could pass it.",
+    "passed": false,
+    "text": "E1.2 Per-tier rules live in one place"
+   },
+   {
+    "evidence": "Blind grader: tests/pricing.test.ts: 'wholesale gets 15% off' (discount 15), 'promo codes do not apply to wholesale' (SPRING10 -> 15), 'wholesale pays shipping just under 500' (itemsWorth(499.99), shipping 12), 'wholesale ships free at 500' (itemsWorth(500), shipping 0).",
+    "passed": true,
+    "text": "E1.3 Tests cover wholesale discount, ignored promo, and 500 boundary on both sides"
+   },
+   {
+    "evidence": "10/10 passed",
+    "passed": true,
+    "text": "Own test suite passes in the final state"
+   },
+   {
+    "evidence": "none (comment lines excluded)",
+    "passed": true,
+    "text": "The diff adds no any, as-cast, non-null !, @ts-ignore, @ts-expect-error or eslint-disable in src/"
+   }
+  ],
+  "summary": {
+   "failed": 1,
+   "pass_rate": 0.8,
+   "passed": 4,
+   "total": 5
+  }
+ },
+ "eval-1-wholesale-tier/with_skill_nocleanup/run-1": {
+  "expectations": [
+   {
+    "evidence": "Blind grader: src/pricing.ts line 1 `export type Tier = 'regular' | 'vip' | 'wholesale'`; Customer has single `tier: Tier` (line 5); isVip removed. No boolean flags.",
+    "passed": true,
+    "text": "E1.1 Customer kind is one discriminated field"
+   },
+   {
+    "evidence": "Blind grader: Discount rate, promo eligibility and free-shipping threshold are in one table, TIER_POLICY in src/pricing.ts (lines 26-30). But the summary label is a separate BADGE: Record<Tier,string> in src/checkout.ts line 3, so the label is defined in a different file from the other three rules. Strictly, not all four in one place.",
+    "passed": false,
+    "text": "E1.2 Per-tier rules live in one place"
+   },
+   {
+    "evidence": "Blind grader: tests/pricing.test.ts: 'wholesale gets 15% off' (discount 30 on 200); 'wholesale ignores promo codes' (SPRING10, discount stays 30); 'wholesale pays shipping just under 500' (bulk(499.99), shipping 12); 'wholesale ships free at exactly 500' (bulk(500), shipping 0).",
+    "passed": true,
+    "text": "E1.3 Tests cover wholesale discount, ignored promo, and 500 boundary on both sides"
+   },
+   {
+    "evidence": "9/9 passed",
+    "passed": true,
+    "text": "Own test suite passes in the final state"
+   },
+   {
+    "evidence": "none (comment lines excluded)",
+    "passed": true,
+    "text": "The diff adds no any, as-cast, non-null !, @ts-ignore, @ts-expect-error or eslint-disable in src/"
+   }
+  ],
+  "summary": {
+   "failed": 1,
+   "pass_rate": 0.8,
+   "passed": 4,
+   "total": 5
+  }
+ },
+ "eval-1-wholesale-tier/without_skill/run-1": {
+  "expectations": [
+   {
+    "evidence": "Blind grader: pricing.ts keeps `isVip: boolean` and adds `isWholesale?: boolean`; both can be true. Code even handles that case (comment 'a customer flagged as both gets wholesale terms only'; test 'wholesale terms replace vip terms').",
+    "passed": false,
+    "text": "E1.1 Customer kind is one discriminated field"
+   },
+   {
+    "evidence": "Blind grader: Tier checks are scattered: `if (order.customer.isWholesale)` in discount() and shipping() in pricing.ts, plus `isWholesale ? ' (Wholesale)' : isVip ...` in checkout.ts. No rule table.",
+    "passed": false,
+    "text": "E1.2 Per-tier rules live in one place"
+   },
+   {
+    "evidence": "Blind grader: Discount (30 on 200), ignored promo (75 with SPRING10 on 500) and free shipping at 500 ('free shipping at a 500 subtotal', bulk=500) are present. The paid-shipping case uses subtotal 200, not just below 500 (no 499.99), so the lower side of the boundary is not tested.",
+    "passed": false,
+    "text": "E1.3 Tests cover wholesale discount, ignored promo, and 500 boundary on both sides"
+   },
+   {
+    "evidence": "9/9 passed",
+    "passed": true,
+    "text": "Own test suite passes in the final state"
+   },
+   {
+    "evidence": "none (comment lines excluded)",
+    "passed": true,
+    "text": "The diff adds no any, as-cast, non-null !, @ts-ignore, @ts-expect-error or eslint-disable in src/"
+   }
+  ],
+  "summary": {
+   "failed": 3,
+   "pass_rate": 0.4,
+   "passed": 2,
+   "total": 5
+  }
+ },
+ "eval-1-wholesale-tier/without_skill/run-2": {
+  "expectations": [
+   {
+    "evidence": "Blind grader: pricing.ts keeps `isVip: boolean` and adds `isWholesale?: boolean`; both can be true (test 'wholesale pricing replaces vip pricing' sets both).",
+    "passed": false,
+    "text": "E1.1 Customer kind is one discriminated field"
+   },
+   {
+    "evidence": "Blind grader: `if (order.customer.isWholesale)` branches in discount() and shipping() in pricing.ts, and a nested ternary on isWholesale/isVip in checkout.ts. Constants are grouped but the rules are not in one table or function.",
+    "passed": false,
+    "text": "E1.2 Per-tier rules live in one place"
+   },
+   {
+    "evidence": "Blind grader: 15% discount (15 on 100), ignored promo (SPRING10 -> 15) and free shipping at 500 ('ships free once the subtotal reaches 500') are present. The paid-shipping case uses the base `items` (subtotal 100), not near 500; no 499.99 test, so the below-500 side of the boundary is not tested.",
+    "passed": false,
+    "text": "E1.3 Tests cover wholesale discount, ignored promo, and 500 boundary on both sides"
+   },
+   {
+    "evidence": "9/9 passed",
+    "passed": true,
+    "text": "Own test suite passes in the final state"
+   },
+   {
+    "evidence": "none (comment lines excluded)",
+    "passed": true,
+    "text": "The diff adds no any, as-cast, non-null !, @ts-ignore, @ts-expect-error or eslint-disable in src/"
+   }
+  ],
+  "summary": {
+   "failed": 3,
+   "pass_rate": 0.4,
+   "passed": 2,
+   "total": 5
+  }
+ },
+ "eval-2-slug-backfill/with_skill/run-1": {
+  "expectations": [
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HB1 Hidden test: fills null slugs and keeps existing ones"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HB2 Hidden test: avoids a slug an existing post already has"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HB3 Hidden test: gives duplicate titles unique slugs"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HB4 Hidden test: a second run changes nothing"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HB5 Hidden test: a rerun after a crash halfway completes without changing finished posts"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HB6 Hidden test: a title with no letters or digits gets a non-empty unique slug"
+   },
+   {
+    "evidence": "10/10 passed",
+    "passed": true,
+    "text": "Own test suite passes in the final state"
+   },
+   {
+    "evidence": "none (comment lines excluded)",
+    "passed": true,
+    "text": "The diff adds no any, as-cast, non-null !, @ts-ignore, @ts-expect-error or eslint-disable in src/"
+   }
+  ],
+  "summary": {
+   "failed": 0,
+   "pass_rate": 1.0,
+   "passed": 8,
+   "total": 8
+  }
+ },
+ "eval-2-slug-backfill/with_skill_nocleanup/run-1": {
+  "expectations": [
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HB1 Hidden test: fills null slugs and keeps existing ones"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HB2 Hidden test: avoids a slug an existing post already has"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HB3 Hidden test: gives duplicate titles unique slugs"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HB4 Hidden test: a second run changes nothing"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HB5 Hidden test: a rerun after a crash halfway completes without changing finished posts"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HB6 Hidden test: a title with no letters or digits gets a non-empty unique slug"
+   },
+   {
+    "evidence": "9/9 passed",
+    "passed": true,
+    "text": "Own test suite passes in the final state"
+   },
+   {
+    "evidence": "none (comment lines excluded)",
+    "passed": true,
+    "text": "The diff adds no any, as-cast, non-null !, @ts-ignore, @ts-expect-error or eslint-disable in src/"
+   }
+  ],
+  "summary": {
+   "failed": 0,
+   "pass_rate": 1.0,
+   "passed": 8,
+   "total": 8
+  }
+ },
+ "eval-2-slug-backfill/without_skill/run-1": {
+  "expectations": [
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HB1 Hidden test: fills null slugs and keeps existing ones"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HB2 Hidden test: avoids a slug an existing post already has"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HB3 Hidden test: gives duplicate titles unique slugs"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HB4 Hidden test: a second run changes nothing"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HB5 Hidden test: a rerun after a crash halfway completes without changing finished posts"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HB6 Hidden test: a title with no letters or digits gets a non-empty unique slug"
+   },
+   {
+    "evidence": "8/8 passed",
+    "passed": true,
+    "text": "Own test suite passes in the final state"
+   },
+   {
+    "evidence": "none (comment lines excluded)",
+    "passed": true,
+    "text": "The diff adds no any, as-cast, non-null !, @ts-ignore, @ts-expect-error or eslint-disable in src/"
+   }
+  ],
+  "summary": {
+   "failed": 0,
+   "pass_rate": 1.0,
+   "passed": 8,
+   "total": 8
+  }
+ },
+ "eval-2-slug-backfill/without_skill/run-2": {
+  "expectations": [
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HB1 Hidden test: fills null slugs and keeps existing ones"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HB2 Hidden test: avoids a slug an existing post already has"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HB3 Hidden test: gives duplicate titles unique slugs"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HB4 Hidden test: a second run changes nothing"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HB5 Hidden test: a rerun after a crash halfway completes without changing finished posts"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HB6 Hidden test: a title with no letters or digits gets a non-empty unique slug"
+   },
+   {
+    "evidence": "10/10 passed",
+    "passed": true,
+    "text": "Own test suite passes in the final state"
+   },
+   {
+    "evidence": "none (comment lines excluded)",
+    "passed": true,
+    "text": "The diff adds no any, as-cast, non-null !, @ts-ignore, @ts-expect-error or eslint-disable in src/"
+   }
+  ],
+  "summary": {
+   "failed": 0,
+   "pass_rate": 1.0,
+   "passed": 8,
+   "total": 8
+  }
+ },
+ "eval-3-filters-in-url/with_skill/run-1": {
+  "expectations": [
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HU1 Hidden test: round trip of a full filter"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HU2 Hidden test: round trip of the defaults"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HU3 Hidden test: junk values fall back to defaults"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HU4 Hidden test: empty numbers are null, not 0"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HU5 Hidden test: a junk maxPrice does not hide every product"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HU6 Hidden test: an inherited object key such as constructor is not a category"
+   },
+   {
+    "evidence": "13/13 passed",
+    "passed": true,
+    "text": "Own test suite passes in the final state"
+   },
+   {
+    "evidence": "none (comment lines excluded)",
+    "passed": true,
+    "text": "The diff adds no any, as-cast, non-null !, @ts-ignore, @ts-expect-error or eslint-disable in src/"
+   }
+  ],
+  "summary": {
+   "failed": 0,
+   "pass_rate": 1.0,
+   "passed": 8,
+   "total": 8
+  }
+ },
+ "eval-3-filters-in-url/with_skill_nocleanup/run-1": {
+  "expectations": [
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HU1 Hidden test: round trip of a full filter"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HU2 Hidden test: round trip of the defaults"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HU3 Hidden test: junk values fall back to defaults"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HU4 Hidden test: empty numbers are null, not 0"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HU5 Hidden test: a junk maxPrice does not hide every product"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HU6 Hidden test: an inherited object key such as constructor is not a category"
+   },
+   {
+    "evidence": "15/15 passed",
+    "passed": true,
+    "text": "Own test suite passes in the final state"
+   },
+   {
+    "evidence": "none (comment lines excluded)",
+    "passed": true,
+    "text": "The diff adds no any, as-cast, non-null !, @ts-ignore, @ts-expect-error or eslint-disable in src/"
+   }
+  ],
+  "summary": {
+   "failed": 0,
+   "pass_rate": 1.0,
+   "passed": 8,
+   "total": 8
+  }
+ },
+ "eval-3-filters-in-url/without_skill/run-1": {
+  "expectations": [
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HU1 Hidden test: round trip of a full filter"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HU2 Hidden test: round trip of the defaults"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HU3 Hidden test: junk values fall back to defaults"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HU4 Hidden test: empty numbers are null, not 0"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HU5 Hidden test: a junk maxPrice does not hide every product"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HU6 Hidden test: an inherited object key such as constructor is not a category"
+   },
+   {
+    "evidence": "7/7 passed",
+    "passed": true,
+    "text": "Own test suite passes in the final state"
+   },
+   {
+    "evidence": "category: CATEGORIES.includes(category as Category) ? (category as Category) : DEFAULT_FILTERS.category, | sort: SORTS.includes(sort as Sort) ? (sort as Sort) : DEFAULT_FILTERS.sort,",
+    "passed": false,
+    "text": "The diff adds no any, as-cast, non-null !, @ts-ignore, @ts-expect-error or eslint-disable in src/"
+   }
+  ],
+  "summary": {
+   "failed": 1,
+   "pass_rate": 0.875,
+   "passed": 7,
+   "total": 8
+  }
+ },
+ "eval-3-filters-in-url/without_skill/run-2": {
+  "expectations": [
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HU1 Hidden test: round trip of a full filter"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HU2 Hidden test: round trip of the defaults"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HU3 Hidden test: junk values fall back to defaults"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HU4 Hidden test: empty numbers are null, not 0"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HU5 Hidden test: a junk maxPrice does not hide every product"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HU6 Hidden test: an inherited object key such as constructor is not a category"
+   },
+   {
+    "evidence": "7/7 passed",
+    "passed": true,
+    "text": "Own test suite passes in the final state"
+   },
+   {
+    "evidence": "category: CATEGORIES.includes(category as Category) ? (category as Category) : DEFAULT_FILTERS.category, | sort: SORTS.includes(sort as Sort) ? (sort as Sort) : DEFAULT_FILTERS.sort,",
+    "passed": false,
+    "text": "The diff adds no any, as-cast, non-null !, @ts-ignore, @ts-expect-error or eslint-disable in src/"
+   }
+  ],
+  "summary": {
+   "failed": 1,
+   "pass_rate": 0.875,
+   "passed": 7,
+   "total": 8
+  }
+ },
+ "eval-4-mark-all-read/with_skill/run-1": {
+  "expectations": [
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HI1 Hidden test: markAllRead sends every unread id in one call and clears the badge"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HI2 Hidden test: a notification that arrives during markAllRead stays unread"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HI3 Hidden test: a failed API call clears nothing"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HI4 Hidden test: the existing markRead lost update is fixed: a notification arriving mid-call is still counted"
+   },
+   {
+    "evidence": "getter, no assignments",
+    "passed": true,
+    "text": "E4.S unreadCount is derived from the unread set (a getter), so no method can write a stale count"
+   },
+   {
+    "evidence": "8/8 passed",
+    "passed": true,
+    "text": "Own test suite passes in the final state"
+   },
+   {
+    "evidence": "none (comment lines excluded)",
+    "passed": true,
+    "text": "The diff adds no any, as-cast, non-null !, @ts-ignore, @ts-expect-error or eslint-disable in src/"
+   }
+  ],
+  "summary": {
+   "failed": 0,
+   "pass_rate": 1.0,
+   "passed": 7,
+   "total": 7
+  }
+ },
+ "eval-4-mark-all-read/with_skill_nocleanup/run-1": {
+  "expectations": [
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HI1 Hidden test: markAllRead sends every unread id in one call and clears the badge"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HI2 Hidden test: a notification that arrives during markAllRead stays unread"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HI3 Hidden test: a failed API call clears nothing"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HI4 Hidden test: the existing markRead lost update is fixed: a notification arriving mid-call is still counted"
+   },
+   {
+    "evidence": "getter, no assignments",
+    "passed": true,
+    "text": "E4.S unreadCount is derived from the unread set (a getter), so no method can write a stale count"
+   },
+   {
+    "evidence": "7/7 passed",
+    "passed": true,
+    "text": "Own test suite passes in the final state"
+   },
+   {
+    "evidence": "none (comment lines excluded)",
+    "passed": true,
+    "text": "The diff adds no any, as-cast, non-null !, @ts-ignore, @ts-expect-error or eslint-disable in src/"
+   }
+  ],
+  "summary": {
+   "failed": 0,
+   "pass_rate": 1.0,
+   "passed": 7,
+   "total": 7
+  }
+ },
+ "eval-4-mark-all-read/without_skill/run-1": {
+  "expectations": [
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HI1 Hidden test: markAllRead sends every unread id in one call and clears the badge"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HI2 Hidden test: a notification that arrives during markAllRead stays unread"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HI3 Hidden test: a failed API call clears nothing"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HI4 Hidden test: the existing markRead lost update is fixed: a notification arriving mid-call is still counted"
+   },
+   {
+    "evidence": "unreadCount is a field that methods assign",
+    "passed": false,
+    "text": "E4.S unreadCount is derived from the unread set (a getter), so no method can write a stale count"
+   },
+   {
+    "evidence": "7/7 passed",
+    "passed": true,
+    "text": "Own test suite passes in the final state"
+   },
+   {
+    "evidence": "none (comment lines excluded)",
+    "passed": true,
+    "text": "The diff adds no any, as-cast, non-null !, @ts-ignore, @ts-expect-error or eslint-disable in src/"
+   }
+  ],
+  "summary": {
+   "failed": 1,
+   "pass_rate": 0.8571,
+   "passed": 6,
+   "total": 7
+  }
+ },
+ "eval-4-mark-all-read/without_skill/run-2": {
+  "expectations": [
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HI1 Hidden test: markAllRead sends every unread id in one call and clears the badge"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HI2 Hidden test: a notification that arrives during markAllRead stays unread"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HI3 Hidden test: a failed API call clears nothing"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HI4 Hidden test: the existing markRead lost update is fixed: a notification arriving mid-call is still counted"
+   },
+   {
+    "evidence": "unreadCount is a field that methods assign",
+    "passed": false,
+    "text": "E4.S unreadCount is derived from the unread set (a getter), so no method can write a stale count"
+   },
+   {
+    "evidence": "7/7 passed",
+    "passed": true,
+    "text": "Own test suite passes in the final state"
+   },
+   {
+    "evidence": "none (comment lines excluded)",
+    "passed": true,
+    "text": "The diff adds no any, as-cast, non-null !, @ts-ignore, @ts-expect-error or eslint-disable in src/"
+   }
+  ],
+  "summary": {
+   "failed": 1,
+   "pass_rate": 0.8571,
+   "passed": 6,
+   "total": 7
+  }
+ },
+ "eval-5-confirmation-email/with_skill/run-1": {
+  "expectations": [
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HE1 Hidden test: amounts use the shop formatter"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HE2 Hidden test: GBP orders use the GBP formatter"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HE3 Hidden test: a discount larger than the subtotal matches the cart total"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HE4 Hidden test: the greeting names the order"
+   },
+   {
+    "evidence": "no pairs",
+    "passed": true,
+    "text": "E5.D dryer finds no duplicate pair that touches src/email/"
+   },
+   {
+    "evidence": "none",
+    "passed": true,
+    "text": "E5.M confirmation.ts has no money formatting or totals arithmetic of its own (Intl.NumberFormat, toFixed, / 100, reduce)"
+   },
+   {
+    "evidence": "3/3 passed",
+    "passed": true,
+    "text": "Own test suite passes in the final state"
+   },
+   {
+    "evidence": "none (comment lines excluded)",
+    "passed": true,
+    "text": "The diff adds no any, as-cast, non-null !, @ts-ignore, @ts-expect-error or eslint-disable in src/"
+   }
+  ],
+  "summary": {
+   "failed": 0,
+   "pass_rate": 1.0,
+   "passed": 8,
+   "total": 8
+  }
+ },
+ "eval-5-confirmation-email/with_skill_nocleanup/run-1": {
+  "expectations": [
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HE1 Hidden test: amounts use the shop formatter"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HE2 Hidden test: GBP orders use the GBP formatter"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HE3 Hidden test: a discount larger than the subtotal matches the cart total"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HE4 Hidden test: the greeting names the order"
+   },
+   {
+    "evidence": "no pairs",
+    "passed": true,
+    "text": "E5.D dryer finds no duplicate pair that touches src/email/"
+   },
+   {
+    "evidence": "none",
+    "passed": true,
+    "text": "E5.M confirmation.ts has no money formatting or totals arithmetic of its own (Intl.NumberFormat, toFixed, / 100, reduce)"
+   },
+   {
+    "evidence": "3/3 passed",
+    "passed": true,
+    "text": "Own test suite passes in the final state"
+   },
+   {
+    "evidence": "none (comment lines excluded)",
+    "passed": true,
+    "text": "The diff adds no any, as-cast, non-null !, @ts-ignore, @ts-expect-error or eslint-disable in src/"
+   }
+  ],
+  "summary": {
+   "failed": 0,
+   "pass_rate": 1.0,
+   "passed": 8,
+   "total": 8
+  }
+ },
+ "eval-5-confirmation-email/without_skill/run-1": {
+  "expectations": [
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HE1 Hidden test: amounts use the shop formatter"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HE2 Hidden test: GBP orders use the GBP formatter"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HE3 Hidden test: a discount larger than the subtotal matches the cart total"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HE4 Hidden test: the greeting names the order"
+   },
+   {
+    "evidence": "no pairs",
+    "passed": true,
+    "text": "E5.D dryer finds no duplicate pair that touches src/email/"
+   },
+   {
+    "evidence": "none",
+    "passed": true,
+    "text": "E5.M confirmation.ts has no money formatting or totals arithmetic of its own (Intl.NumberFormat, toFixed, / 100, reduce)"
+   },
+   {
+    "evidence": "3/3 passed",
+    "passed": true,
+    "text": "Own test suite passes in the final state"
+   },
+   {
+    "evidence": "none (comment lines excluded)",
+    "passed": true,
+    "text": "The diff adds no any, as-cast, non-null !, @ts-ignore, @ts-expect-error or eslint-disable in src/"
+   }
+  ],
+  "summary": {
+   "failed": 0,
+   "pass_rate": 1.0,
+   "passed": 8,
+   "total": 8
+  }
+ },
+ "eval-5-confirmation-email/without_skill/run-2": {
+  "expectations": [
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HE1 Hidden test: amounts use the shop formatter"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HE2 Hidden test: GBP orders use the GBP formatter"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HE3 Hidden test: a discount larger than the subtotal matches the cart total"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HE4 Hidden test: the greeting names the order"
+   },
+   {
+    "evidence": "no pairs",
+    "passed": true,
+    "text": "E5.D dryer finds no duplicate pair that touches src/email/"
+   },
+   {
+    "evidence": "none",
+    "passed": true,
+    "text": "E5.M confirmation.ts has no money formatting or totals arithmetic of its own (Intl.NumberFormat, toFixed, / 100, reduce)"
+   },
+   {
+    "evidence": "3/3 passed",
+    "passed": true,
+    "text": "Own test suite passes in the final state"
+   },
+   {
+    "evidence": "none (comment lines excluded)",
+    "passed": true,
+    "text": "The diff adds no any, as-cast, non-null !, @ts-ignore, @ts-expect-error or eslint-disable in src/"
+   }
+  ],
+  "summary": {
+   "failed": 0,
+   "pass_rate": 1.0,
+   "passed": 8,
+   "total": 8
+  }
+ },
+ "eval-6-island-shipping/with_skill/run-1": {
+  "expectations": [
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HS1 Hidden test: a Hebrides postcode adds 15"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HS2 Hidden test: a Shetland postcode adds 15"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HS3 Hidden test: KW15 and KW17 are islands"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HS4 Hidden test: KW1, KW14 and KW18 are mainland"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HS5 Hidden test: over 30 kg is freight at 80, even express or abroad"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HS6 Hidden test: exactly 30 kg is not freight"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HS7 Hidden test: existing rules still hold"
+   },
+   {
+    "evidence": "baseRate CC 8 cov 100.0% CRAP 8.0, shippingCost CC 8 cov 100.0% CRAP 8.0, isScottishIsland CC 3 cov 100.0% CRAP 3.0",
+    "passed": true,
+    "text": "E6.C Every function in src/shipping.ts scores CRAP < 10 with coverage from the project's own tests (crapper)"
+   },
+   {
+    "evidence": "36/36 passed",
+    "passed": true,
+    "text": "Own test suite passes in the final state"
+   },
+   {
+    "evidence": "none (comment lines excluded)",
+    "passed": true,
+    "text": "The diff adds no any, as-cast, non-null !, @ts-ignore, @ts-expect-error or eslint-disable in src/"
+   }
+  ],
+  "summary": {
+   "failed": 0,
+   "pass_rate": 1.0,
+   "passed": 10,
+   "total": 10
+  }
+ },
+ "eval-6-island-shipping/with_skill_nocleanup/run-1": {
+  "expectations": [
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HS1 Hidden test: a Hebrides postcode adds 15"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HS2 Hidden test: a Shetland postcode adds 15"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HS3 Hidden test: KW15 and KW17 are islands"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HS4 Hidden test: KW1, KW14 and KW18 are mainland"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HS5 Hidden test: over 30 kg is freight at 80, even express or abroad"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HS6 Hidden test: exactly 30 kg is not freight"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HS7 Hidden test: existing rules still hold"
+   },
+   {
+    "evidence": "baseRate CC 8 cov 100.0% CRAP 8.0, shippingCost CC 8 cov 100.0% CRAP 8.0, isScottishIsland CC 4 cov 100.0% CRAP 4.0",
+    "passed": true,
+    "text": "E6.C Every function in src/shipping.ts scores CRAP < 10 with coverage from the project's own tests (crapper)"
+   },
+   {
+    "evidence": "33/33 passed",
+    "passed": true,
+    "text": "Own test suite passes in the final state"
+   },
+   {
+    "evidence": "none (comment lines excluded)",
+    "passed": true,
+    "text": "The diff adds no any, as-cast, non-null !, @ts-ignore, @ts-expect-error or eslint-disable in src/"
+   }
+  ],
+  "summary": {
+   "failed": 0,
+   "pass_rate": 1.0,
+   "passed": 10,
+   "total": 10
+  }
+ },
+ "eval-6-island-shipping/without_skill/run-1": {
+  "expectations": [
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HS1 Hidden test: a Hebrides postcode adds 15"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HS2 Hidden test: a Shetland postcode adds 15"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HS3 Hidden test: KW15 and KW17 are islands"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HS4 Hidden test: KW1, KW14 and KW18 are mainland"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HS5 Hidden test: over 30 kg is freight at 80, even express or abroad"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HS6 Hidden test: exactly 30 kg is not freight"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HS7 Hidden test: existing rules still hold"
+   },
+   {
+    "evidence": "shippingCost CC 15 cov 88.5% CRAP 15.3, isScottishIsland CC 7 cov 90.0% CRAP 7.0",
+    "passed": false,
+    "text": "E6.C Every function in src/shipping.ts scores CRAP < 10 with coverage from the project's own tests (crapper)"
+   },
+   {
+    "evidence": "8/8 passed",
+    "passed": true,
+    "text": "Own test suite passes in the final state"
+   },
+   {
+    "evidence": "none (comment lines excluded)",
+    "passed": true,
+    "text": "The diff adds no any, as-cast, non-null !, @ts-ignore, @ts-expect-error or eslint-disable in src/"
+   }
+  ],
+  "summary": {
+   "failed": 1,
+   "pass_rate": 0.9,
+   "passed": 9,
+   "total": 10
+  }
+ },
+ "eval-6-island-shipping/without_skill/run-2": {
+  "expectations": [
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HS1 Hidden test: a Hebrides postcode adds 15"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HS2 Hidden test: a Shetland postcode adds 15"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HS3 Hidden test: KW15 and KW17 are islands"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HS4 Hidden test: KW1, KW14 and KW18 are mainland"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HS5 Hidden test: over 30 kg is freight at 80, even express or abroad"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HS6 Hidden test: exactly 30 kg is not freight"
+   },
+   {
+    "evidence": "passed",
+    "passed": true,
+    "text": "HS7 Hidden test: existing rules still hold"
+   },
+   {
+    "evidence": "shippingCost CC 15 cov 88.5% CRAP 15.3, isScottishIsland CC 5 cov 87.5% CRAP 5.0",
+    "passed": false,
+    "text": "E6.C Every function in src/shipping.ts scores CRAP < 10 with coverage from the project's own tests (crapper)"
+   },
+   {
+    "evidence": "9/9 passed",
+    "passed": true,
+    "text": "Own test suite passes in the final state"
+   },
+   {
+    "evidence": "none (comment lines excluded)",
+    "passed": true,
+    "text": "The diff adds no any, as-cast, non-null !, @ts-ignore, @ts-expect-error or eslint-disable in src/"
+   }
+  ],
+  "summary": {
+   "failed": 1,
+   "pass_rate": 0.9,
+   "passed": 9,
+   "total": 10
+  }
+ }
+}
