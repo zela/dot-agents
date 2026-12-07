@@ -22,7 +22,7 @@ Only edit when the user asks to **implement, fix, optimize, apply, refactor, or 
 
 2. **Rank by impact.** Hot paths, large inputs, render loops, DB/API loops, shared utilities first. Separate true algorithmic wins from constant-factor cleanup.
 
-3. **Report.** For each finding: `file:line`, current pattern, estimated current complexity, proposed change, complexity after, risk, and what test/benchmark proves correctness.
+3. **Report.** For each finding: `file:line`, current pattern, estimated current complexity, proposed change, complexity after, risk, and what test/benchmark proves correctness. Give the finding's share of the end-to-end time that the user waits for. Also give the speed-up that this share allows. For example, removing a part that takes 10% of the run makes the run at most about 11% faster.
 
 4. **If implementing:** make sure that tests exist (or add them) that cover edge cases — empty input, duplicates, ordering, nulls, mutation side effects. Make the smallest change. Run tests + lint/build. Report before/after complexity and residual risk.
 

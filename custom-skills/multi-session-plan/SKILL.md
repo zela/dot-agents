@@ -81,7 +81,7 @@ Keep each doc **scannable but executable**: enough that a fresh session can act 
 
 Give each rule one owner. State a gate, a threshold or a contract in full in one place, and cite that place everywhere else. A restated copy drifts, and a decision that supersedes it (§6) then has two passages to change.
 
-Make sure before you finish: does every output produced by one session get consumed by a later one? Does every "needs X" have a session that produces X earlier? A benchmark series used by the backtest but never extracted is the classic miss. Trace each data dependency end to end.
+Make sure before you finish: does every output produced by one session get consumed by a later one? Does every "needs X" have a session that produces X earlier? A benchmark series used by the backtest but never extracted is the classic miss. Trace each data dependency end to end. Then trace each ask of the source request (the issue, the PRD, the prompt) to a session, the roadmap, or an Out-of-scope line. An ask with no place is dropped work that nobody sees until after the merge.
 
 Then write the acceptance against that trace:
 

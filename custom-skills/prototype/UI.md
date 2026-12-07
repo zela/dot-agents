@@ -50,6 +50,7 @@ Draft each variant. Hold each one to:
 - The page's purpose and the data it has access to.
 - The project's component library / styling system (TailwindCSS, shadcn, MUI, plain CSS, whatever).
 - A clear exported component name, e.g. `VariantA`, `VariantB`, `VariantC`.
+- Worst-case data: the empty, one and many states, and the longest plausible value of each field within the limit that the schema or validator sets. The values enter where the demo data enters, never in a page backed by live data. Autosave, sync or an offline queue can send them back.
 
 Variants must be **structurally different**: different layout, different information hierarchy, different primary affordance, not just different colours. Three slightly-tweaked card grids isn't a UI prototype, it's wallpaper. If two drafts come out too similar, redo one with explicit "do not use a card grid" guidance.
 
@@ -73,6 +74,8 @@ return (
 For sub-shape A (existing page): keep all the existing data fetching above the switcher; only the rendered subtree changes per variant.
 
 For sub-shape B (new page): the throwaway route under `/prototype/<name>` mounts the same switcher.
+
+Keep a cleanup list from here on. Record each file that you create. Record the exact text of each line that you add to an existing file. Step 6 removes what the list holds.
 
 ### 4. Build the floating switcher
 
@@ -103,6 +106,8 @@ Once a variant has won, capture the answer (which variant and why), then capture
 
 - **Sub-shape A**: fold the winner into the existing page; propose removing the losing variants and the switcher from main.
 - **Sub-shape B**: promote the winning variant to a real route; propose removing the throwaway route and the switcher from main.
+
+Base the cleanup on the list from step 3. Remove an added line by its text, not by its line number. After the cleanup, grep for the switcher's marker to show that nothing remains.
 
 The full set of variants is the primary source, so propose a `prototype/<name>` branch for it rather than the bin. Variant components and the switcher left in main rot fast and confuse the next reader. The user creates the branch and commits.
 
