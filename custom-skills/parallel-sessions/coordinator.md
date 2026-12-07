@@ -28,14 +28,28 @@ The primary checkout often runs several sessions at once: a grill beside a join,
 
 ### Local join
 
-The join runs under one approval (step 1). After it, stop only on a deviation: a conflict outside the hotspots that the join doc lists, a failed check, a spend over the budget, or a commit or a run that is not on the list. A named run that the budget hook does not see gets one retry without a new approval, but only when the provider or the transport fails. A run that completes and fails its check is a deviation. Removing a worktree or a branch, and a write outside the list, each still need their own approval.
+The join runs under one approval (step 1). After it, stop only on a deviation:
 
-1. Check each branch of the wave, then ask for the one approval.
+- A conflict outside the hotspots that the join doc lists.
+- A failed check.
+- A spend over the budget.
+- A commit or a run that is not on the join doc's list.
+
+If the provider or the transport fails, a named run that the budget hook does not see gets one retry. That retry needs no new approval. A run that completes and fails its check gets no retry. It is a deviation. The removal of a worktree or a branch needs its own approval. A write outside the list also needs its own approval.
+
+1. Check each branch of the wave. Then ask for the one approval.
    - Each branch has a clean tree and a session doc whose Status says it passed. Each branch also has a passed review, except a session whose review tier is `none` (`SKILL.md` § Review).
-   - Put these first, for the user to read: each Needs-you section of the review reports, the open items of each `**Reviewed:**` line, and the decisions taken in session of every session as one list. For a tier-`none` session, add a summary of its bulk content (for example `git log --stat`) and the full text of what a human judges.
-   - Below them, put the join doc's list: the merges, the commits, the paid runs with one total budget, and each run that the budget hook does not see, by name.
-   - The user approves the list once and sets the budget. A branch with an open Needs-you item is not merged until the user decides each item. When the join doc's cross-session checks need that branch, the whole join waits.
-2. Merge in the order that the join doc gives. For each branch, rebase it onto `main` in its own worktree (`git -C <worktree> rebase main`), then run `git merge --ff-only <branch>` in the primary checkout. Git refuses to rebase a branch that another worktree holds. Resolve the hotspots that the join doc lists. Regenerate a generated file instead of merging it by hand.
+   - Put these items first, for the user to read:
+     - Each Needs-you section of the review reports.
+     - The open items of each `**Reviewed:**` line.
+     - The decisions taken in session of every session, as one list.
+     - For a tier-`none` session, a summary of its bulk content (for example `git log --stat`) and the full text of what a human judges.
+   - Below them, put the join doc's list:
+     - The merges and the commits.
+     - The paid runs, with one total budget.
+     - Each run that the budget hook does not see, by name.
+   - The user approves the list once and sets the budget. Merge a branch with an open Needs-you item only after the user decides each item. When the join doc's cross-session checks need that branch, the whole join waits.
+2. Merge in the order that the join doc gives. For each branch, rebase it onto `main` in its own worktree (`git -C <worktree> rebase main`). Then run `git merge --ff-only <branch>` in the primary checkout. Git refuses to rebase a branch that another worktree holds. Resolve the hotspots that the join doc lists. Regenerate a generated file instead of merging it by hand.
 3. After each merge, run the project's checks command.
 4. Run the join doc's cross-session checks and the items marked **(join)**.
 5. Fold each `## Notes for the join` section into the shared docs. Check the folded text against `references/prose-checklist.md` in the `review-staged` skill. Fix each line that matches a category. Then remove the section from the session doc.
