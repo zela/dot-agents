@@ -51,6 +51,55 @@ fi
 base=HEAD
 [ -n "$since" ] && base=$(git merge-base "$since" HEAD)
 
+# Runs on every call, also when no source file changed: fallow reads test files and
+# .astro components, and it reports exports that a deletion left unused.
+fallow_audit() {
+  echo
+  echo "== fallow audit: findings that this change introduced or worsened"
+  # A project config replaces the shared one. Its extends cannot name the shared
+  # file, because fallow accepts relative extends paths only. fallow config looks
+  # for it the way fallow audit does: up to the git root. Exit 3 means none.
+  local config=() found=0 report errors status=0
+  fallow config --path >/dev/null 2>&1 || found=$?
+  if [ "$found" -eq 3 ]; then
+    config=(-c "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/assets/fallow.json")
+  fi
+  report=$(mktemp)
+  errors=$(mktemp)
+  tmp+=("$report" "$errors")
+  # Exit 1 is a fail verdict, which the report carries. --no-cache: a cached run writes .fallow/.
+  # --gate new-only: gate "all" leaves out the introduced and attribution fields that the filter reads.
+  fallow audit --base "$base" --gate new-only --no-cache ${config[@]+"${config[@]}"} --format json \
+    >"$report" 2>"$errors" || status=$?
+  # Warnings, such as a missing node_modules, say that the findings can be wrong.
+  cat "$errors" >&2
+  if [ "$status" -gt 1 ]; then
+    # With --format json, fallow writes its error to stdout.
+    cat "$report" >&2
+    echo "craft: fallow exited $status" >&2
+  else
+    jq -r '
+      def name: .export_name // .package_name // .member_name // .name // "";
+      def where: if .path then .path + (if .line then ":\(.line)" else "" end)
+        else (.files // [] | join(" -> ")) end;
+      .verdict as $verdict
+      | [(.dead_code // {} | to_entries[] | .key as $rule | (.value | arrays[])
+        | select(.introduced == true)
+        | "dead code   \($rule)  \(where)  \(name)"),
+      (.complexity.findings // [] | .[]
+        | select(.introduced == true or .attribution == "worsened")
+        | "complexity  \(.attribution)  \(.path):\(.line)  \(.name)  cyclomatic \(.cyclomatic), cognitive \(.cognitive), \(.line_count) lines"
+          + ([.worsened_metrics // [] | .[] | select(.metric != "crap") | "\(.metric) \(.base)→\(.head)"]
+             | if length > 0 then "  (" + join(", ") + ")" else "" end)),
+      (.duplication.clone_regions // [] | .[]
+        | select(.introduced == true)
+        | "duplicate   " + ([.instances[] | "\(.file):\(.start_line)-\(.end_line)"] | join("  ")))]
+      | "verdict: \($verdict)",
+        (if length == 0 then "No findings that this change introduced or worsened." else .[] end)
+    ' "$report"
+  fi
+}
+
 # Same test-file rule as crapper and dryer use on a tree walk; they include
 # test files that are named explicitly, so the filter has to happen here.
 sources() {
@@ -65,11 +114,12 @@ sources() {
 
 changed=()
 while IFS= read -r f; do changed+=("$f"); done < <(
-  { git diff --name-only --relative --diff-filter=AM "$base"
+  { git diff --name-only --relative --diff-filter=AMR "$base"
     git ls-files --others --exclude-standard; } | sources
 )
 if [ "${#changed[@]}" -eq 0 ]; then
   echo "craft: no changed TypeScript or JavaScript source files."
+  fallow_audit
   exit 0
 fi
 echo "craft: ${#changed[@]} changed source file(s) since $base"
@@ -233,40 +283,4 @@ dryer "${all[@]}" | awk -v list="$list" '
   }
   END { if (!found) print "No duplicate candidates touch the changed files." }'
 
-echo
-echo "== fallow audit: findings that this change introduced or worsened"
-# A project config replaces the shared one. Its extends cannot name the shared
-# file, because fallow accepts relative extends paths only.
-config=(-c "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/assets/fallow.json")
-for f in .fallowrc.json .fallowrc.jsonc fallow.toml .fallow.toml; do
-  if [ -f "$f" ]; then config=(); fi
-done
-report=$(mktemp)
-errors=$(mktemp)
-tmp+=("$report" "$errors")
-# Exit 1 is a fail verdict, which the report carries. --no-cache: a cached run writes .fallow/.
-status=0
-fallow audit --base "$base" --no-cache ${config[@]+"${config[@]}"} --format json \
-  >"$report" 2>"$errors" || status=$?
-if [ "$status" -gt 1 ]; then
-  cat "$errors" >&2
-  echo "craft: fallow exited $status" >&2
-else
-  jq -r '
-    def name: .export_name // .package_name // .member_name // .name // "";
-    .verdict as $verdict
-    | [(.dead_code | to_entries[] | .key as $rule | (.value | arrays[])
-      | select(.introduced == true)
-      | "dead code   \($rule)  \(.path // "")\(if .line then ":\(.line)" else "" end)  \(name)"),
-    (.complexity.findings // [] | .[]
-      | select(.introduced == true or .attribution == "worsened")
-      | "complexity  \(.attribution)  \(.path):\(.line)  \(.name)  cyclomatic \(.cyclomatic), cognitive \(.cognitive), \(.line_count) lines"
-        + ([.worsened_metrics // [] | .[] | select(.metric != "crap") | "\(.metric) \(.base)→\(.head)"]
-           | if length > 0 then "  (" + join(", ") + ")" else "" end)),
-    (.duplication.clone_regions // [] | .[]
-      | select(.introduced == true)
-      | "duplicate   " + ([.instances[] | "\(.file):\(.start_line)-\(.end_line)"] | join("  ")))]
-    | "verdict: \($verdict)",
-      (if length == 0 then "No findings that this change introduced or worsened." else .[] end)
-  ' "$report"
-fi
+fallow_audit
