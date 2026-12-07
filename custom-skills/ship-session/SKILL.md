@@ -40,6 +40,10 @@ Open the session doc, find its acceptance / verification section, and run the pr
 
 If a gate fails, stop and report the failure with its output. Do not proceed.
 
+A test gate passes on its runner's summary line, not on exit 0. A summary that reports no tests ("0 passed", "No tests found", "no tests ran", "0 examples"), or a filter that selects no tests, is a failed gate.
+
+Grade each criterion against its text as first written. To grade them, compare the acceptance section with its version at the merge base of the branch and the main branch. If the doc does not exist at the merge base, use the doc's first commit. A criterion that passes only in its edited wording is a scope change, not a pass. Report it with both wordings.
+
 If a criterion is subjective (visual composition, editorial voice, "reads well") or needs a surface you cannot reach (a browser, production data), you cannot self-grade it. Say so plainly and name who must make sure of it. An unverifiable criterion is not a passed one.
 
 **Then split the list three ways, and say which is which.** A box already ticked in the doc is **inherited**, not confirmed: someone checked it in a browser at some earlier point, possibly before the code was edited again. Sort every criterion into *verified in this run* (name the command or the observation), *inherited* (name the session or date you are trusting), or *unverifiable here* (name who must make sure of it). It costs one line per group and it is the difference between a plan that records what is known and one that records what was once believed. For a UI plan the inherited group is usually the largest, which is itself worth the reader knowing.
