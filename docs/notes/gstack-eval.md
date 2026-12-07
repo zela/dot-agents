@@ -178,6 +178,6 @@ Applied: items 1–10 and 12–15. Item 11 stays open. Deviations from the propo
 Evidence for the build:
 
 - Executed: the hook on 81 cases with expected results, with 0 failures. Each case file line is `EXPECT|command`. Three copies of the hook, each with one guard removed (the `--staged` skip, the `rm` pattern, the `filter-branch` pattern), each failed its own cases. `bash -n` passes. `shellcheck` is not installed, so it did not run.
-- Executed, after the review: 93 cases, 0 failures. The hook as it stood before the review fails 32 of them. With the line-continuation join, the substitution check in the `--staged` skip, or the evaluator condition on a base64 decode removed alone, each copy failed its own cases. The case file is not in the repo.
+- Executed, after the review: 93 cases, 0 failures. The hook as it stood before the review fails 32 of them. With the line-continuation join, the substitution check in the `--staged` skip, or the evaluator condition on a base64 decode removed alone, each copy failed its own cases. The cases are in `hooks/test-block-dangerous-git.sh`.
 - Executed: the `range-diff` command of `resolving-merge-conflicts` step 7 on a scratch repo after a rebase.
 - Not executed: none of the edited skills has been run since its edit.

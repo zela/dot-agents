@@ -22,7 +22,8 @@ dot-agents/
 ├── custom-agents/           # Subagent definitions → ~/.claude/agents/ (Claude Code only)
 │   └── verifier.md
 ├── hooks/                   # Claude Code hooks, wired from ~/.claude/settings.json
-│   └── block-dangerous-git.sh
+│   ├── block-dangerous-git.sh
+│   └── test-block-dangerous-git.sh
 └── shared-workflows/        # Global rules and workflow definitions
     ├── antigravity-global-rules.md
     └── model_evaluation.md
@@ -167,7 +168,7 @@ Installed unchanged from [mattpocock/skills](https://github.com/mattpocock/skill
 
 ## Hooks
 
-`hooks/block-dangerous-git.sh` is a Claude Code `PreToolUse` hook on `Bash`. It makes the git and deletion rules in `AGENTS.md` binding rather than advisory:
+`hooks/block-dangerous-git.sh` is a Claude Code `PreToolUse` hook on `Bash`. It catches an agent that breaks the git and deletion rules in `AGENTS.md` by accident:
 
 - It blocks commands that destroy work with no recovery, such as a force push, a push that deletes a remote branch, or `git clean -f`. Claude must ask you to run them.
 - It asks your permission for `git commit` and for commands that discard edits or history. `git restore --staged` only unstages, so it does not ask. Claude Code before v2.1.211 can approve such a prompt silently in auto mode.
@@ -177,6 +178,10 @@ Installed unchanged from [mattpocock/skills](https://github.com/mattpocock/skill
 - Plain `git push` stays allowed, because `AGENTS.md` permits a push the user asked for.
 - Git global options such as `-C dir` and `-c key=value` do not hide a command.
 - Quoted text such as a grep pattern or a commit message is not matched, unless it holds `$(…)` or a backtick, or the command can execute a string (a shell, `eval`, `ssh`, `xargs`, an interpreter, `rebase --exec`).
+
+The hook is not a security boundary. It reads the command as text, so a deliberate disguise gets through, such as a quoted command word (`'rm'`) or a variable (`c=rm; $c`). `KNOWN_GAPS` in `hooks/test-block-dangerous-git.sh` lists each gap that we know of.
+
+Run `bash hooks/test-block-dangerous-git.sh` after you change the hook. It checks the expected decision for each case and exits non-zero on a failure. If a change closes a known gap, that case fails. Move it to the expected cases with its new decision.
 
 The hook runs only if `~/.claude/settings.json` (not tracked here) wires it as the first hook under the `Bash` matcher. `bootstrap.sh` adds this entry with `jq` and keeps the other settings. If the entry is already there, it changes nothing:
 

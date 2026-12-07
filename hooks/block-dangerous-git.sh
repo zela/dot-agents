@@ -1,7 +1,9 @@
 #!/bin/bash
 # Claude Code PreToolUse hook (matcher: Bash).
 # Guards destructive git commands and file deletion before Claude runs them.
-# AGENTS.md forbids these by policy; this hook makes the policy binding.
+# AGENTS.md forbids these by policy. This hook catches a cooperative agent's
+# accidents. It is not a security boundary: it reads the command as text, so a
+# deliberate disguise gets through (KNOWN_GAPS in the test file).
 # - BLOCKED commands exit 2: Claude must ask the user to run them.
 # - ASK commands print a permissionDecision of "ask": the user approves or
 #   rejects them in the permission prompt. Auto mode cannot approve them
@@ -14,11 +16,7 @@
 # repository or branch change. The agent cannot set the variable: a Bash
 # `export` does not reach the hook's environment.
 #
-# Wired from ~/.claude/settings.json. Test:
-#   echo '{"tool_input":{"command":"git clean -fd"}}' | hooks/block-dangerous-git.sh ; echo $?
-# Expect exit 2 and a BLOCKED line on stderr.
-#   echo '{"tool_input":{"command":"git commit -m x"},"cwd":"<checkout on b>"}' | AGENT_COMMIT_BRANCH=b hooks/block-dangerous-git.sh
-# Expect no output. With `cd .. && git commit`, or on another branch, expect the ask.
+# Wired from ~/.claude/settings.json. Test: bash hooks/test-block-dangerous-git.sh
 
 INPUT=$(cat)
 # A backslash-newline is a line continuation, and grep matches line by line,
