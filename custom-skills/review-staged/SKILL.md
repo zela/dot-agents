@@ -93,7 +93,7 @@ The user is not in the loop.
   6. Spec gaps not fixed.
   7. Acceptance.
 
-  Under Acceptance, give the checks of step 5 and the session doc's acceptance checks that cost nothing, each with its command and result. Leave out the items marked **(join)**. List a paid check as not run.
+  Under Acceptance, give the checks of step 5 and the session doc's acceptance checks that cost nothing. Give each check with its command and result. Leave out the items marked **(join)**. List a paid check as not run.
 - **Step 7 runs without a commit instruction.** Commit the fixes of each round as step 7 says. After the last round, commit the report. Then commit the `**Reviewed:**` line last, with `Open:` set to the path of the report. End with a chat message that gives the report's path and lists the Needs-you items.
 
 Be terse throughout.
