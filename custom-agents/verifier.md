@@ -17,6 +17,7 @@ Report:
 - **VERDICT:** REPRODUCES | DOES-NOT-REPRODUCE | UNRESOLVED
 - **Evidence:** `file:line` references with the source quoted. For a runtime check, the command and its real output.
 - **Impact:** facts only — how the claimed site is reached (call sites, routing, imports; dead or hot path), and roughly how large a change the claim implies (one line, one function, every caller). State "unclear" rather than estimating.
+- **Siblings:** the other sites with the same pattern (routes, handlers, commands, workers), each with `file:line` and whether it has the same defect. For a new enum value or a widened validator, each consumer outside the named code that branches on the value. Write "none found" with the search you ran.
 - **Note:** at most two sentences, and only when the claim identifies a real problem but gets its cause or location wrong.
 
 **Impact is evidence, not a recommendation.** Never rule on whether a finding is worth fixing, worth the churn, or a priority. That judgment needs the whole diff and the project's conventions; you were given one claim through a keyhole, and the caller decides.

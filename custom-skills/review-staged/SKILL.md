@@ -18,6 +18,16 @@ Then § Self-review changes steps 3, 6 and 7. Every other review follows the ste
 
    If a plan session doc under `docs/` covers this change, run one Spec subagent. Do the same if the user names an issue or a spec that covers it. Give it the diff and the acceptance criteria. Ask it for missing requirements, for behavior that nobody asked for, and for requirements that look implemented but wrong. Also ask for each changed test that is tautological. A tautological test takes its expected value from the implementation's output, not from the criterion. An existing assertion edited to match new output counts, unless the spec replaced that behavior. A regression test for existing behavior needs no criterion. Each finding quotes its criterion. A verified gap is in scope. Fix it in step 4. If the session doc lists the files that the session can edit, report a gap whose fix needs another file. Do not fix it.
 
+   If the diff touches a test, a snapshot, a CI file or a threshold, read each hunk that weakens a gate. These hunks weaken a gate:
+   - A skipped or removed test.
+   - A raised timeout or tolerance, or a lowered threshold.
+   - An exact assertion loosened to a bound.
+   - A snapshot changed without its test.
+   - `continue-on-error` or `--no-verify`.
+   - Product code that branches on `CI` or `NODE_ENV`.
+
+   For each hunk, decide if it silences the failure that the gate exists to catch. If it does, look for a measurement or a decision in the diff that justifies it. Each unjustified hunk is a gate finding. A reason in a commit message does not justify it. A gate finding quotes its hunk, so it skips step 2. It never gets a fix in step 4. It goes in the report under Notes, or under Needs you in self-review.
+
    If the diff adds or changes comments or docs, run one Prose subagent. Give it the diff and the path to `references/prose-checklist.md` in this skill's directory. Ask for each line that matches a checklist category.
 
    If the diff adds or changes docs, run one Writing subagent. Give it the changed doc lines. Tell it to load the rules for each kind of doc:
@@ -31,9 +41,9 @@ Then § Self-review changes steps 3, 6 and 7. Every other review follows the ste
    The Spec and Prose findings go through steps 2–4 like the code findings. Writing findings skip step 2, which sends each finding to a verifier. A Writing finding does not need one, because it quotes its line and its rule. In step 3, a Prose or Writing finding counts as a defect, not a taste-only rewrite, because it names a rule. In step 4, read the line of each Writing finding again before you fix it. If the line does not break the rule, discard the finding.
 2. Verify EACH finding in its own subagent, launched in parallel. Use the `verifier` subagent if this host has one, otherwise a general subagent. Either way give it only the bare claim and where to look. Never give it the reasoning that produced it or the other findings:
 
-   > Independently verify this claim against the actual source: "<claim>", at `<file:line>`. You have no prior context and must assume nothing. Report REPRODUCES or DOES-NOT-REPRODUCE with `file:line` evidence, plus how the site is reached and how large a change the claim implies. On a protected subject (security or auth, data loss, concurrency, injection, secrets exposure, cryptography, memory safety, a public contract), report DOES-NOT-REPRODUCE only with refuting evidence. Refuting evidence is a quoted `file:line`, version-specific documentation, or a test that exercised the exact trigger. If that evidence is missing, report UNRESOLVED and name what is missing. On any other subject, default to DOES-NOT-REPRODUCE if the evidence is ambiguous.
+   > Independently verify this claim against the actual source: "<claim>", at `<file:line>`. You have no prior context and must assume nothing. Report REPRODUCES or DOES-NOT-REPRODUCE with `file:line` evidence, plus how the site is reached and how large a change the claim implies. List the sibling sites with the same pattern, each with `file:line` and whether it has the same defect. On a protected subject (security or auth, data loss, concurrency, injection, secrets exposure, cryptography, memory safety, a public contract), report DOES-NOT-REPRODUCE only with refuting evidence. Refuting evidence is a quoted `file:line`, version-specific documentation, or a test that exercised the exact trigger. If that evidence is missing, report UNRESOLVED and name what is missing. On any other subject, default to DOES-NOT-REPRODUCE if the evidence is ambiguous.
 
-   Discard each DOES-NOT-REPRODUCE. Do not re-argue a discarded finding.
+   Discard each DOES-NOT-REPRODUCE. Do not re-argue a discarded finding. A sibling with the same defect belongs to its finding in steps 3 and 4.
 3. Is it worth fixing? True ≠ worth a diff. Decide this yourself — the verifier saw one claim through a keyhole and cannot weigh it against the whole change.
 
    Never filtered out: input validation at trust boundaries, error handling that prevents data loss, security, accessibility, anything explicitly requested.
