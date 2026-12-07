@@ -9,7 +9,7 @@ Before the first round, read the root `CONTEXT.md` if it exists.
 
 Work the tree in **rounds**. The **frontier** is every open question whose prerequisites are settled: the questions you can ask now without guessing at answers you have not heard.
 
-Before each round, sort the frontier into forks and decisions taken. A **fork** is a choice with two reasonable answers. A fact with an obvious fix (a wrong reference, a check to run again) and a choice with a clear default are decisions taken. Ask every fork in one round. Number each question and give your recommended answer. List the decisions taken after the questions, each with its reason, so that the user can object instead of confirming. Then wait for the user's answers.
+Before each round, sort the frontier into forks and decisions taken. A **fork** is a choice with two reasonable answers. A fact with an obvious fix (a wrong reference, a check to run again) and a choice with a clear default are decisions taken. Ask every fork in one round. Number each fork and give your recommended answer. List the decisions taken after the forks, each with its reason. The user can object to a decision taken, but does not have to confirm it. Then wait for the user's answers.
 
 Format a round like this:
 
@@ -31,7 +31,7 @@ Format a round like this:
 
 After each round, recompute the frontier and ask the next round. A question whose answer depends on another question still open in this round belongs to a later round. Keep a round small. If the frontier holds more than five or six forks, the plan is too big for one interview. Say so, and ask the user which part to grill first.
 
-Facts are your job, never the user's. When a frontier question needs a fact from the environment (the codebase, the filesystem, a tool), find it yourself. Use a subagent when the search is wide. Do not block on it. A running search is an unsettled prerequisite, so only the questions downstream of it wait. Ask the rest of the frontier now. Forks are the user's. Put each one to them and wait. Do not ask again about a decision that the user made after they saw the trade-off. A bare directive ("build it with X") gets exactly one challenge. Never mark your own proposal on a fork as settled.
+Facts are your job, never the user's. When a frontier question needs a fact from the environment (the codebase, the filesystem, a tool), find it yourself. Use a subagent when the search is wide. Do not block on it. A running search is an unsettled prerequisite, so only the questions downstream of it wait. Ask the rest of the frontier now. Forks are the user's. Put each one to them and wait. Do not ask again about a fork that the user answered after they saw the trade-off. A bare directive ("build it with X") gets exactly one challenge. Never mark your own proposal on a fork as settled.
 
 Collect domain terms as the rounds go. A term names a project-specific concept, never a general programming idea or a field name. A term counts when the session settles its meaning. This happens when the user chose between two meanings, corrected your word, or named a concept that had no name. If the user gives a term a different meaning than its `CONTEXT.md` entry, ask about the conflict in the next round.
 
