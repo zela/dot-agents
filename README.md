@@ -79,6 +79,8 @@ git clone <your-remote> ~/dot-agents
 
 ## Adding a community skill source
 
+Evaluate the source by reading it before you add it. Write the result to `docs/notes/<source>-eval.md`. Follow the format of the earlier notes there. This evaluation is a review, not a measurement.
+
 Add a line to `upstream-sources.txt` and run `~/dot-agents/bootstrap.sh --upstream`.
 
 ```
@@ -99,8 +101,22 @@ On the other machine: `git pull && ~/dot-agents/bootstrap.sh --upstream`
    mkdir -p ~/dot-agents/custom-skills/my-new-skill
    ```
 2. Write `SKILL.md` with YAML frontmatter (`name`, `description`) and markdown instructions.
-3. Deploy: `~/dot-agents/bootstrap.sh`
-4. Commit & push.
+3. Measure the skill against the same task without it. See [Measuring a skill](#measuring-a-skill).
+4. Deploy: `~/dot-agents/bootstrap.sh`
+5. Commit the change.
+6. Push it.
+
+### Measuring a skill
+
+Measure a new skill, a changed `description`, or a rewritten workflow. Do not measure a one-line rule added to an existing skill. Its effect is too small for a trial of our size to detect, so review it instead.
+
+1. Before the run, write down the pass mark: how large a win counts, and on what outcome.
+2. Run the baseline (the task without the skill) twice. The difference between those two runs is the noise floor.
+3. Run the task with the skill.
+4. Compare the win with the noise floor. Report a smaller win as "no measured effect".
+5. Record the pass mark, the runs, the noise floor and the result in `docs/notes/`.
+
+Each run spends tokens. Get the user's yes before each run. The harness for `craft` is in `docs/notes/craft-evals/`.
 
 ## Custom skills
 
