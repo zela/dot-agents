@@ -151,10 +151,13 @@ Installed unchanged from [mattpocock/skills](https://github.com/mattpocock/skill
 
 ## Hooks
 
-`hooks/block-dangerous-git.sh` is a Claude Code `PreToolUse` hook on `Bash`. It makes the git rules in `AGENTS.md` binding rather than advisory:
+`hooks/block-dangerous-git.sh` is a Claude Code `PreToolUse` hook on `Bash`. It makes the git and deletion rules in `AGENTS.md` binding rather than advisory:
 
-- It blocks force pushes, `clean -f`, `branch -D`, `checkout .`, `restore .`, and `stash drop|clear`. Claude must ask you to run them.
-- It asks your permission for `commit` and `reset --hard`. Claude Code before v2.1.211 can approve such a prompt silently in auto mode.
+- It blocks commands that destroy work with no recovery, such as a force push, a push that deletes a remote branch, or `git clean -f`. Claude must ask you to run them.
+- It asks your permission for `git commit` and for commands that discard edits or history. `git restore --staged` only unstages, so it does not ask. Claude Code before v2.1.211 can approve such a prompt silently in auto mode.
+- It asks your permission for file deletion. It matches `rm` as a word, so `docker rm` asks too.
+- It asks your permission for disguised commands, such as `$IFS` word splitting or a base64 decode in a command that can run the result.
+- The exact lists are `BLOCKED_PATTERNS` and `ASK_PATTERNS` in the hook.
 - Plain `git push` stays allowed, because `AGENTS.md` permits a push the user asked for.
 - Git global options such as `-C dir` and `-c key=value` do not hide a command.
 - Quoted text such as a grep pattern or a commit message is not matched, unless it holds `$(…)` or a backtick, or the command can execute a string (a shell, `eval`, `ssh`, `xargs`, an interpreter, `rebase --exec`).

@@ -1,13 +1,13 @@
 #!/bin/bash
 # Claude Code PreToolUse hook (matcher: Bash).
-# Guards destructive git commands before Claude runs them. AGENTS.md forbids
-# these by policy; this hook makes the policy binding.
+# Guards destructive git commands and file deletion before Claude runs them.
+# AGENTS.md forbids these by policy; this hook makes the policy binding.
 # - BLOCKED commands exit 2: Claude must ask the user to run them.
 # - ASK commands print a permissionDecision of "ask": the user approves or
 #   rejects them in the permission prompt. Auto mode cannot approve them
 #   silently. With no one to answer (claude -p), an ask is a denial.
 # Plain `git push` is allowed: AGENTS.md permits a push that the user asked for.
-# Only force pushes are blocked.
+# Only pushes that force, delete or overwrite a remote ref are blocked.
 # A worktree session that holds the parallel-sessions commit grant is started
 # as `AGENT_COMMIT_BRANCH=<branch> claude`. Its `git commit` skips the ask when
 # the hook's cwd is on that branch and the command holds no directory,
@@ -21,7 +21,9 @@
 # Expect no output. With `cd .. && git commit`, or on another branch, expect the ask.
 
 INPUT=$(cat)
-COMMAND=$(printf '%s' "$INPUT" | jq -r '.tool_input.command // empty')
+# A backslash-newline is a line continuation, and grep matches line by line,
+# so join the lines first.
+COMMAND=$(printf '%s' "$INPUT" | jq -r '.tool_input.command // empty | gsub("\\\\\n"; " ")')
 [ -z "$COMMAND" ] && exit 0
 
 # Quoted text is usually data (a grep pattern, a commit message), so blank it
@@ -29,6 +31,7 @@ COMMAND=$(printf '%s' "$INPUT" | jq -r '.tool_input.command // empty')
 # code, so it stays. Backslash escapes are consumed first so \' is not a quote.
 STRIPPED=$(printf '%s' "$INPUT" | jq -r '
   .tool_input.command
+  | gsub("\\\\\n"; " ")
   | gsub("(?<t>\\\\.|'"'"'[^'"'"']*'"'"'|\"(?:[^\"\\\\]|\\\\.)*\")";
       if (.t | startswith("\\")) then .t
       elif (.t | startswith("\"")) and (.t | test("\\$\\(|`")) then .t
@@ -52,19 +55,58 @@ GRANT_SCAN=$SCAN
 SCAN=$(printf '%s' "$SCAN" | sed -E "s/git([[:space:]]+$GITOPTS)+[[:space:]]+/git /g")
 
 BLOCKED_PATTERNS=(
-  'git push[^|;&]*( -f| --force)'
-  'git clean -[a-zA-Z]*f'
-  'git branch -D'
-  'git checkout (-- )?\.( |$)'
+  'git push[^|;&]*( -[a-zA-Z]*f| --force)'
+  'git push[^|;&]* \+[^[:space:]]'
+  'git push[^|;&]* :[^[:space:]]'
+  'git push[^|;&]* (-[a-zA-Z]*d[a-zA-Z]*|--delete|--mirror|--prune)( |$)'
+  'git clean[^|;&]* (-[a-zA-Z]*f|--force)'
+  'git branch[^|;&]* -[a-zA-Z]*D'
+  'git checkout[^|;&]* (-- )?\.( |$)'
   'git restore (-- )?\.( |$)'
   'git stash (drop|clear)'
 )
 
+# rm is matched as a word anywhere, so `git rm`, `xargs rm`, `-exec rm` and
+# `docker rm` all ask. A false ask is cheap; a missed delete is not.
+# A base64 decode asks only when the command also holds an evaluator, which
+# can run the decoded text.
 COMMIT_PATTERN='git commit([^-[:alnum:]]|$)'
+RESTORE_PATTERN='git restore( |$)'
+DECODE_PATTERN='base64[[:space:]]+(-d|-D|--decode)'
 ASK_PATTERNS=(
   "$COMMIT_PATTERN"
-  'git reset --hard'
+  'git reset[^|;&]* --hard'
+  'git checkout[^|;&]* (-[a-zA-Z]*f[a-zA-Z]*|--force|--)( |$)'
+  'git switch[^|;&]* (-[a-zA-Z]*f[a-zA-Z]*|--force|--discard-changes)( |$)'
+  "$RESTORE_PATTERN"
+  'git worktree remove[^|;&]* (-f+|--force)( |$)'
+  'git (filter-branch|filter-repo)( |$)'
+  'git reflog (expire|delete)( |$)'
+  'git gc[^|;&]* --prune=(now|all)'
+  'git prune( |$)'
+  'git update-ref[^|;&]* -d( |$)'
+  'git branch[^|;&]* (-d|--delete) ([^|;&]* )?(-f|--force)( |$)'
+  'git branch[^|;&]* (-f|--force) ([^|;&]* )?(-d|--delete)( |$)'
+  'git branch[^|;&]* -[a-zA-Z]*(df|fd)[a-zA-Z]*( |$)'
+  '(^|[^[:alnum:]_.-])(rm|unlink|shred)([[:space:]]|$)'
+  'find[^|;&]* -delete( |$)'
+  'rsync[^|;&]* --(del|remove-source-files|remove-sent-files)'
+  '\$\{?IFS\}?'
+  "$DECODE_PATTERN"
 )
+
+# `git restore --staged` only unstages, so it skips the ask when every restore
+# in the command is staged-only. A segment that holds a command substitution
+# can hide a second restore, so it never skips.
+restore_staged_only() {
+  local seg
+  while IFS= read -r seg; do
+    case $seg in *'$('*|*'`'*) return 1 ;; esac
+    printf '%s' "$seg" | grep -qE ' (--staged|-S)( |$)' || return 1
+    printf '%s' "$seg" | grep -qE ' (--worktree|-W)( |$)' && return 1
+  done < <(printf '%s' "$SCAN" | grep -oE 'git restore[^|;&]*')
+  return 0
+}
 
 # The parallel-sessions commit grant. The checks read the scan text before the
 # option collapse, so quoted data is blanked as for the patterns, while a `cd`
@@ -89,6 +131,8 @@ done
 for pattern in "${ASK_PATTERNS[@]}"; do
   if printf '%s' "$SCAN" | grep -qE "$pattern"; then
     [ "$pattern" = "$COMMIT_PATTERN" ] && commit_granted && continue
+    [ "$pattern" = "$RESTORE_PATTERN" ] && restore_staged_only && continue
+    [ "$pattern" = "$DECODE_PATTERN" ] && ! printf '%s' "$COMMAND" | grep -qE "$EVALUATORS" && continue
     jq -n --arg r "dot-agents guard: this command matches '$pattern' and needs your approval." \
       '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "ask", permissionDecisionReason: $r}}'
     exit 0
