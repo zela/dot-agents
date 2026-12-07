@@ -33,11 +33,12 @@ To find a fact, use grep or `--help` instead.
    - For a problem that resisted two attempts: the reproduction, the evidence, and each approach that failed.
    - The answer format: findings with `file:line` evidence, each marked "checked" or "inferred".
 3. **Run the call read-only.** Run it from the repository root. Send the prompt through stdin. Keep stdout and stderr in `DIR`. For a long call, use the host's timeout or background run. Tell the user that the call started. Use only the flags in this step.
-   - **Codex.** First run `codex mcp list --json`. If the listing fails, report the error. Then stop. For each server with `"enabled": true`, add `-c mcp_servers.<name>.enabled=false` to the command. The read-only sandbox covers shell commands only, so an MCP server, a plugin or an app can still write.
+   - **Codex.** First run `codex mcp list --json`. If the listing fails, report the error. Then stop. For each server with `"enabled": true`, add `-c mcp_servers.<name>.enabled=false` to the command. The read-only sandbox covers shell commands only, so an MCP server, a plugin or an app can still write. Codex also loads the skills that `bootstrap.sh` deploys, and `skills.include_instructions=false` keeps their instructions out of the call.
 
      ```sh
      codex exec -C "$PWD" -s read-only -c 'approval_policy="never"' \
        --disable apps --disable plugins -c 'notify=[]' --skip-git-repo-check \
+       -c skills.include_instructions=false \
        --json -o "$DIR/reply.txt" [-m MODEL] - \
        < "$DIR/prompt.txt" > "$DIR/events.jsonl" 2> "$DIR/stderr.txt"
      ```
