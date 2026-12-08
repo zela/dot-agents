@@ -79,6 +79,14 @@ Counts Skill, slash-command, MCP and Agent use from Claude Code transcripts in `
 scripts/claude-usage.py 30   # last 30 days
 ```
 
+### rule-evidence.py
+
+Finds the transcript records that can show that a harvest rule or skill fired. It searches assistant text and tool-call inputs in Claude Code and Codex transcripts, and the slash command of a user turn. It does not search tool output, the rest of a user turn or loaded skill text. Each hit carries a label: `dot-agents` for a session in this repo, `tmp` for a session in a temp directory. The cut review in the root `README.md` § Cutting a rule reads the hits. Standard library only.
+
+```bash
+python3 -I scripts/rule-evidence.py --since 2026-12-07 'git range-diff'
+```
+
 ## Initial Benchmark Findings
 
 We measured TEAL's effectiveness by comparing a standard baseline prompt against the TEAL system instructions. Below are highlights from initial runs:

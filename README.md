@@ -80,7 +80,18 @@ git clone <your-remote> ~/dot-agents
 
 ## Adding a community skill source
 
+Before you evaluate a new source, run a cut review. See [Cutting a rule](#cutting-a-rule).
+
 Evaluate the source by reading it before you add it. Write the result to `docs/notes/<source>-eval.md`. Follow the format of the earlier notes there. This evaluation is a review, not a measurement.
+
+Each rule that the evaluation proposes names two things:
+
+- **Catches:** the mistake that the rule stops
+- **Signature:** the trace that the rule leaves when the agent acts on it. A signature is a command that the agent runs or a phrase that the agent writes, as a regex for `scripts/rule-evidence.py`.
+
+If the rule leaves no trace, write `none` as its signature. Then only review findings and the user's reports can keep the rule.
+
+When the user approves a rule or a skill, add its row to `docs/rule-ledger.md`.
 
 Add a line to `upstream-sources.txt` and run `~/dot-agents/bootstrap.sh --upstream`.
 
@@ -94,6 +105,26 @@ some-org/repo skill-a skill-b
 ```
 
 On the other machine: `git pull && ~/dot-agents/bootstrap.sh --upstream`
+
+### Cutting a rule
+
+A rule or a skill from a harvest stays in the kit only while there is evidence that it fired. A rule fired when the situation that it names came up and the agent acted on the rule. A quote of the rule is not evidence. A load of the skill that holds it is not evidence. A harvested skill fired when it was invoked: by a Skill call, by a slash command, or by a read of its `SKILL.md` in Codex. The decision is [ADR-0002](docs/adr/0002-cut-harvest-rules-without-evidence.md).
+
+1. Open `docs/rule-ledger.md`.
+2. Find the notes in `docs/notes/` that are not in "Notes checked for rows" in the ledger header. Select each one that the user approved more than 90 days ago. Add one row for each rule and each skill that the note applied. Write the signature now. Add the note to "Notes checked for rows".
+3. For each row whose **Due** date is today or earlier, run the evidence search: `python3 -I scripts/rule-evidence.py --since <Due minus 90 days> '<signature>'`. On the first review of a row, that date is the date that the row was added. A row with signature `none` skips this step.
+4. Read each hit. Hits labeled `dot-agents` are mostly sessions that wrote the rule. Hits labeled `tmp` are mostly eval runs. Hits of kind `tool:Agent` and calls of `rule-evidence.py` are mostly quotes. Give each hit one verdict: **fired**, **ignored** (the situation came up and the agent did not act on the rule) or **noise**.
+5. Ask the user for review findings or reports for each due row.
+6. Decide each row. Use the first case that applies:
+   - One fired hit, or one review finding or report that shows the rule fired: keep the rule.
+   - Ignored, safety rule: keep it. Propose a hook or a script that enforces it.
+   - Ignored, other rule: propose a cut.
+   - No evidence, safety rule: keep it.
+   - No evidence, other rule: propose a cut.
+7. Show the user the proposed cuts. For each cut, show the search that you ran and its hit counts. Wait for a yes.
+8. For each cut with a yes, remove the rule text from the file where it lives. For a skill, delete its directory and its row in § Custom skills. Tell the user to run `bootstrap.sh`. Move the ledger row to § Cut with the date and the reason.
+9. For each kept row, write what you found in **Evidence**, with the command that you ran. Set **Due** to 90 days from today.
+10. Set "Last cut review" in the ledger header to today's date.
 
 ## Adding a custom skill
 

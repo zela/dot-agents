@@ -163,7 +163,7 @@ Decided on the evaluation method (user, 2026-12-07): a third-party evaluation li
 
 ## Outcome (2026-12-07)
 
-Applied: items 1–10 and 12–15. Item 11 stays open. Deviations from the proposals:
+Applied: items 1–10 and 12–15. Item 11 stays open. Items 2–10 and 12–15 have rows in the [rule ledger](../rule-ledger.md). Deviations from the proposals:
 
 - **Hook.**
   - `rm` is matched as a word anywhere outside quotes. So `docker rm` and an unquoted `grep -rn rm docs` also ask. A false ask is cheap.
