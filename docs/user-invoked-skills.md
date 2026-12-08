@@ -74,6 +74,7 @@ These come from `claude-plugins-official` and run only in Claude Code. A disable
   - `anthropic-skills:computer-use`: control apps on your own computer through screenshots, clicks, and typing.
   - `anthropic-skills:built-in-browser`: use the browser pane inside the Claude desktop app.
 - Other
+  - `session-hours`: count Claude Code session hours for named projects and overall, with a daily split. It is a custom skill in `custom-skills/`.
   - `dataviz`: chart and dashboard guidance for Artifacts: chart form, honest encodings, finding-first titles, filter rows. It is bundled inside the Claude Code binary, so it has no `SKILL.md` on disk.
   - `anthropic-skills:google-workspace`: set in `skillOverrides`, but not in the current claude.ai sync, so it is not available now.
 

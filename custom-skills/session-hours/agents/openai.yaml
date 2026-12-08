@@ -1,0 +1,5 @@
+interface:
+  display_name: "Session hours"
+  short_description: "Count Claude Code session hours"
+policy:
+  allow_implicit_invocation: false
