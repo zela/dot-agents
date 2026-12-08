@@ -4,6 +4,8 @@ Grilled: 2026-12-08
 
 **Status:** steps 1–3 are done (2026-12-08). Step 2: `craft` passed 45/46 against 40/46 in both baselines, so it stays. Its cleanup pass showed no measured effect and was cut. See [craft-measure-2026-12.md](notes/craft-measure-2026-12.md). Step 3 is built, and its first cut review ran. Steps 4–6 are open.
 
+**Reviewed:** 2026-12-08, review-staged, up to 5b174e9. Open: `rule-evidence.py` does not search a Codex `$skill` invocation, and no local sample shows its record format. It searches every tool-call input, including Agent prompts, and only the verdict on each hit filters out quotes. The gstack-7 signature `git range-diff` also matches the older `parallel-sessions` coordinator rule, and step 5 of that rule leaves no trace. The gstack-9 signature `pre-existing` is an everyday word.
+
 ## Context
 
 The review of the gstack harvest (2026-12-07) raised five concerns about the kit. They are judgments from one session, not measurements. This plan gives each concern a step. The order puts the cheapest and most perishable work first.
