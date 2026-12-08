@@ -1,6 +1,8 @@
 # Kit hardening after the gstack harvest review
 
-**Status:** steps 1 and 2 done (2026-12-08). Step 2: `craft` passed 45/46 against 40/46 in both baselines, so it stays. Its cleanup pass showed no measured effect and was cut. See [craft-measure-2026-12.md](notes/craft-measure-2026-12.md). Steps 3–6 not started.
+Grilled: 2026-12-08
+
+**Status:** steps 1–3 are done (2026-12-08). Step 2: `craft` passed 45/46 against 40/46 in both baselines, so it stays. Its cleanup pass showed no measured effect and was cut. See [craft-measure-2026-12.md](notes/craft-measure-2026-12.md). Step 3 is built, and its first cut review ran. Steps 4–6 are open.
 
 ## Context
 
@@ -34,9 +36,15 @@ The five concerns:
 ### 3. A way to remove rules (concern 1, second half)
 
 - Goal: a rule that has not earned its place gets cut, not kept by default.
-- Proposal: a dated cut review. Each rule added from a harvest carries its source and date in the evaluation note's Outcome section. At a set interval, a review checks each rule older than the interval for evidence that it fired: a review finding, a transcript hit or a prevented mistake. A rule without evidence is cut.
-- `census` surveys standing debt. It is the likely home for the review.
-- Open: the interval, and what counts as evidence. Grill this before you build it.
+- Done. Decisions: [ADR-0002](adr/0002-cut-harvest-rules-without-evidence.md) and [ADR-0003](adr/0003-cut-review-covers-harvested-skills.md). Procedure: `README.md` § Cutting a rule.
+- Scope: every rule and every skill added from a harvest. A skill fired when it was invoked. Rules and skills that the user wrote, the git hook and the scripts are out.
+- Record: `docs/rule-ledger.md`, one row per rule or skill. The gstack rules have rows. Older notes get rows at the first cut review after they are 90 days old.
+- Trigger: each new source evaluation starts with a cut review of the rows that are due. A row is due 90 days after it was added, then 90 days after each review that kept it. There is no calendar backstop. The ledger header shows the date of the last review.
+- Evidence: the rule fired, which means that its situation came up and the agent acted on it. `scripts/rule-evidence.py` searches assistant text and tool-call inputs in Claude Code and Codex transcripts, and an agent judges each hit. Each new rule names a signature for the search. A rule with signature `none` depends on review findings and the user's reports.
+- Outcomes: the review keeps a rule that fired. With the user's yes, it cuts a rule that has no evidence or that the agent ignored. It does not cut a safety rule. If the agent ignored a safety rule, the rule gets a hook or a script.
+- Not `census`: its boundary is read-only on source, and a cut review edits skills.
+- Executed on 2026-12-08: `rule-evidence.py --since 2026-12-07 'git range-diff'` returned 8 hits in 1.3 s, all labeled `dot-agents`. The rule's header text, searched since 2026-08-01, returned 5 hits. With the assistant-only filter removed, it returned 9. The 4 extra hits are the skill loads and tool output that the filter keeps out.
+- First cut review, 2026-12-08: `show-me-blueprint`, the only note more than 90 days old, added the `decision-record` skill and no rule. That review led to ADR-0003. The skill's row was kept, with 7 Skill calls in five product repos. The next note to fall due is `mattpocock-skills`, on 2026-12-20.
 
 ### 4. A script for the mechanical writing rules (concern 3)
 
