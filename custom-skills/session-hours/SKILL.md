@@ -16,6 +16,7 @@ Count how long Claude Code sessions ran, from the transcripts under `~/.claude/p
 - `--since YYYY-MM-DD` and `--until YYYY-MM-DD`: workday dates. `--until` is exclusive.
 - `--gap <minutes>`: the idle cutoff.
 - `--day-start <hour>`: the hour a workday begins. If a workday begins at 06:00, work at 01:00 counts on the previous day.
+- `--round`: per-day hours as whole hours that sum exactly to the rounded total, for a spreadsheet with a strict sum. The days with the largest fractions get the missing hours: days of 1.4 + 1.4 + 1.4 h show as 2 + 1 + 1, and the total shows 4.
 
 If the user does not name a value, use the default. The report header states each value that the run used. State each default in your reply.
 

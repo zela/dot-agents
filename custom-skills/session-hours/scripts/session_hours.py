@@ -19,6 +19,7 @@ def parse_args():
     p.add_argument("--match", action="append", default=[], help="case-insensitive substring of the session cwd; repeat for more")
     p.add_argument("--gap", type=int, default=15, help="minutes; a longer pause between entries counts as idle")
     p.add_argument("--day-start", type=int, default=6, help="local hour at which a workday begins")
+    p.add_argument("--round", action="store_true", help="show per-day hours as whole hours that add up to the rounded total")
     a = p.parse_args()
     if not 0 <= a.day_start <= 23 or a.gap <= 0:
         p.error("--day-start takes 0-23 and --gap a positive number of minutes")
@@ -103,6 +104,20 @@ def h(td):
     return f"{td.total_seconds() / 3600:.1f} h"
 
 
+def half_up(x):
+    # Python's round() sends 26.5 to 26; reports round halves up.
+    return int(x + 0.5)
+
+
+def apportion(hours):
+    """Whole hours per value that add up to the rounded total (largest remainder method)."""
+    out = [int(x) for x in hours]
+    missing = half_up(sum(hours)) - sum(out)
+    for i in sorted(range(len(hours)), key=lambda i: hours[i] - out[i], reverse=True)[:missing]:
+        out[i] += 1
+    return out
+
+
 def main():
     a = parse_args()
     sessions = load(a.start, a.end)
@@ -147,9 +162,16 @@ def main():
         iv, _, _ = stats(groups[k], a.gap)
         days = by_day(iv, a.day_start)
         print(f"\n## {label[k]}: clock time by workday\n")
-        for d in sorted(days):
-            print(f"- {d:%a %d %b}: {h(days[d])}")
-        print(f"- Total: {h(total(merge(iv)))}")
+        order = sorted(days)
+        if a.round:
+            hours = [days[d].total_seconds() / 3600 for d in order]
+            for d, n in zip(order, apportion(hours)):
+                print(f"- {d:%a %d %b}: {n} h")
+            print(f"- Total: {half_up(sum(hours))} h. The days add up to it, so a day can round the other way.")
+        else:
+            for d in order:
+                print(f"- {d:%a %d %b}: {h(days[d])}")
+            print(f"- Total: {h(total(merge(iv)))}")
 
     print("\n## Active time by directory\n")
     per_dir = defaultdict(timedelta)
