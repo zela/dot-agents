@@ -33,7 +33,7 @@ For a single sequential session, or a wave of two or three docs: one full pass i
 
 ## Launch gate
 
-Before you launch a session, run `shasum -a 256 -c <report>.sha256` from the repository root. A doc that fails changed after its check. Before the launch, run step 6 on its changed lines. Then run step 7.
+Before you launch a session, check its doc from the repository root: `awk -v d=<doc> '$2==d' <report>.sha256 | shasum -a 256 -c`. A doc that fails changed after its check. A doc with no line in the file was never checked, and it fails too (`shasum` exits 1 on empty input). Before the launch, run step 6 on the changed lines of a failed doc. If the doc was never checked, run a full check. Then run step 7. A project's worktree setup script runs this gate before it prints the launch prompt (`adopt.md` step 4 in `parallel-sessions`).
 
 ## Checks
 
@@ -43,6 +43,7 @@ Before you launch a session, run `shasum -a 256 -c <report>.sha256` from the rep
 - **Refusals.** The acceptance names the wrong inputs that the code must refuse, not only the inputs that must pass.
 - **Tool claims.** Each claim about how a tool or a library behaves is marked checked, with a date or a source, or inferred. A task that depends on an inferred claim has a probe step before any edit.
 - **Consistency.** The doc does not contradict itself, the docs it must agree with, or a fixed contract.
+- **Placeholders.** Each `<…>` placeholder from a template is filled in. A placeholder that survives is a **blocker**: the session guesses its value. Command syntax that the doc means as written, such as `git worktree add ../<repo>-<slug>`, is not a placeholder.
 - **Superseded.** A decision can replace a behavior, in the decisions log or in a grill since the last check. For each such decision, no passage still states the old behavior. The passages include the tasks, the acceptance, the other session docs, the overview and the data model. Grep for the old condition's terms: names, values, status codes, thresholds. A decision that changes a unit (ms to s, bytes to KiB) also supersedes each threshold that consumes the value. Grep the consumers of the value, not its name. A passage that still states the old behavior is **wrong**.
 - **Already shipped.** For each task, check whether the current code already does the work. If it does, the doc marks the task done, or the session verifies the work instead of rebuilding it. A shipped task that the doc neither marks done nor turns into a verify step is **wrong**.
 - **Real output.** Some acceptance items consume the output of another program: a pipeline file, an API response, a generated artifact. Each such item runs at least once on that program's real output. It runs in this session, or in a later session that the doc names. A captured real output on disk counts. A missing item is a **gap**. A doc that claims the real integration while its only proof is a hand-written fixture is **harm**.
