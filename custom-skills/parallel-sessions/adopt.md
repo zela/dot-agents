@@ -11,6 +11,8 @@ The setup of [`parallel-sessions`](SKILL.md) for a new project. Do it once, from
    - links each file that only the primary has (secrets, env files, local instruction files), and never copies one;
    - prepares local data from committed seeds;
    - gives the worktree its own port slot, and refuses a slot that another worktree has;
+   - finds the session doc from the branch name, and exits non-zero when the branch matches the project's pattern but has no doc. A branch outside the pattern (for example a base worktree from the "Before and after" item of § Running a worktree in `SKILL.md`) gets a message that it has no session doc and no launch prompt, and exits 0;
+   - runs the launch gate in `doc-check` § Launch gate on that doc. It reads the report's `.sha256` file from the primary checkout (`git rev-parse --git-common-dir` leads there), because the report can be uncommitted. When the gate fails, it finishes the setup and exits non-zero. Instead of the launch prompt, it prints the recorded hashes that do not match, or a message that no doc check recorded a hash for the doc;
    - prints the launch prompt and the review prompt (§ Usage in `SKILL.md`).
 
    Example: `scripts/worktree-setup.sh` in `oninvest-drafter`.
