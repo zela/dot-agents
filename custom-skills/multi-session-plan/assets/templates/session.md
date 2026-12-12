@@ -2,7 +2,7 @@
 
 **Goal:** <one or two sentences: what this session delivers and why it matters in the arc.>
 
-**Prerequisites:** <which earlier sessions must be done, and what they provide. "none" for the first.>
+**Depends on:** <which earlier sessions must be done, and what they provide. "none" for the first.>
 
 > **Sizing (optional):** <if this is a heavy session, note how to split it into NNa / NNb so it fits one working block. Acceptance applies to the combined result.>
 
