@@ -1,6 +1,6 @@
 # Session 07 — Code skills
 
-**Goal:** Trim `craft`, `diagnosing-bugs` and `prototype`, make small fixes in `diagram`, `cross-engine-check` and `resolving-merge-conflicts`, and fix the routing defects in this group.
+**Goal:** Trim `craft`, `diagnosing-bugs` and `prototype`, make small fixes in `diagram`, `cross-engine-check` and `resolving-merge-conflicts`, and fix the defects in this group.
 
 **Prerequisites:** none. If Session 06 has run, `prototype/SKILL.md:13` already names `design-it-twice`.
 
@@ -8,12 +8,11 @@
 
 1. **`craft`.**
    - Description (R3): model-invoked, 77 words. Cut the two parenthetical check lists; the body carries them. Keep the triggers.
-   - Defect: `:8` "Domain words belong to `domain-modeling`" routes the model to a user-invoked skill it cannot start. Tell the agent to suggest the skill to the user instead, or cut the line.
    - `:47` Root cause restates `AGENTS.md` "find the cause … lowest safe shared layer" (R1). Keep its routing clause "Give a real bug to `diagnosing-bugs`"; that skill is model-invoked.
    - `:50` "It examines reuse … rarely reports them" is rationale the `simplify` description already gives (R2).
    - `:41` "Make sure that the diff passes the type checker and the linter": maybe a no-op; the list of escapes (`any`, `as`, `@ts-ignore`) is the part with value. Unsure (R7).
 2. **`diagnosing-bugs`.**
-   - `:20-22` "This phase is the skill… Be aggressive. Be creative. Do not give up.", `:37` "the bug is 90% fixed", `:66` "If you catch yourself… stop", and `:55` "Do not hypothesise without a loop" all say "the loop first". Keep one positive line (R5, R6, R7).
+   - `:20-22` "This phase is the skill… If one kind of loop fails, try the next one", `:37` "the bug is 90% fixed", `:66` "If you catch yourself… stop", and `:55` "Do not hypothesise without a loop" all say "the loop first". Keep one positive line (R5, R6, R7).
    - `:39-47` Tighten and `:61-63` Done checklist both state fast/sharp/deterministic. Let the leading word "tight" carry it (R5).
    - Branch-only reference: `:49-51` non-deterministic bugs, `:92` the stash protocol for uncommitted work, `:110` the performance branch. Move behind pointers (R4).
    - `:24-35` the 10-item loop menu: the model may know most of it. Candidate for R4, not a cut. Unsure.
@@ -60,7 +59,6 @@
 ## Acceptance / verification
 
 - The overview's acceptance procedure.
-- `grep -rn "domain-modeling" custom-skills/craft` shows no instruction to invoke it.
 - `UI.md` and rule 6 agree on who removes the prototype.
 
 ## Out of scope

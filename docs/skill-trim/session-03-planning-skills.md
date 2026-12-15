@@ -16,14 +16,12 @@
    - `:36` "Do not jump straight to writing docs…" (R6, R7: the step order enforces it). `:95` "The plan is a living document…" (R7).
    - `:74` "an empty 'Out-of-scope' is a smell" repeats the session template `:35`. Keep the template copy (R5).
    - `:42` "You want the conclusions, not the file dumps": maybe a no-op given `AGENTS.md` § Subagent Delegation. Unsure (R7).
-   - `:55` names `AskUserQuestion`, a Claude-only tool, in a skill that several hosts load. Name the action ("ask the user"), not the tool.
    - Description (R3): "an overview, one doc per session, and a deferred-work roadmap" is body identity.
-   - Tables in the templates: `AGENTS.md` § Writing asks for nested lists in Markdown docs. Convert the templates, so the next plan does not need D4 of this plan. Then fix the `SKILL.md` passages that still describe tables: `:14` "status table", `:29` "A checkbox table", `:93` "overview table" and "Notes column", `:103` "status table".
    - Add a pointer to `parallel-sessions` for running sessions at once; today only `parallel-sessions` (`adopt.md:5`) points the other way.
 3. **`parallel-sessions`.**
    - `:29-39` "The project doc" caches the field list of `assets/project-doc.md`; `:31` repeats `:10`. Point at the template (R5).
    - `:19-27` Usage holds prompts the human types. The setup script prints them (`adopt.md:14` points here). Move them to `adopt.md` or the project-doc template (R4).
-   - `:61` "(inferred from the configs, not tested)", `:62` the Claude Code `baseRef` detail (`adopt.md:24` covers it), and `:67` "It refused 73 actions in one wave (2026-10-28)" are evidence; move it to a note under `docs/notes/` (R2). `coordinator.md:9` "Six branches… four merge conflicts" stays; it drives the "keep it small" rule.
+   - `:61` "(inferred from the configs, not tested)" and `:62` the Claude Code `baseRef` detail (`adopt.md:24` covers it) are evidence. Move them to a note under `docs/notes/` (R2). The note also gets this fact, which the skill no longer carries: `EnterWorktree` isolation refused 73 actions in one wave (2026-10-28). `coordinator.md:9` "Six branches… four merge conflicts" stays; it drives the "keep it small" rule.
    - The rule-8 staging bullet at `:52` is repeated at `coordinator.md:22`. Make the coordinator cite rule 8 (R5).
    - "Removing them is the user's call" at `:73`, `coordinator.md:37` and `:46` (R1).
    - `:14` repeats `project-doc.md:7` and `:63`/`:65` on primary-only state (R5).
@@ -43,7 +41,7 @@
 
 - `CONTEXT.md`: the "join" terms.
 - `README.md:125`, `custom-skills/doc-check/SKILL.md:57`: the "join" uses in task 1.
-- `custom-skills/multi-session-plan/SKILL.md`, its `assets/templates/*`, and a new reference file for wide refactors.
+- `custom-skills/multi-session-plan/SKILL.md` and a new reference file for wide refactors.
 - `custom-skills/parallel-sessions/SKILL.md`, `coordinator.md`, `adopt.md`, `assets/project-doc.md`. The two `.md` files sit at the skill root.
 - `custom-skills/run-state/SKILL.md`, its template.
 - A note under `docs/notes/` for the `parallel-sessions` evidence, or an existing note that fits.
@@ -57,7 +55,6 @@
 
 - The overview's acceptance procedure.
 - `grep -rn "\bjoin" custom-skills/multi-session-plan custom-skills/parallel-sessions` shows each use matching one of the two settled terms.
-- `grep -rn AskUserQuestion custom-skills` returns nothing. `bootstrap.sh` deploys every custom skill to all hosts, so no skill is Claude-only.
 
 ## Out of scope
 

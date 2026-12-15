@@ -28,7 +28,7 @@ Each rule has its owner here. Session docs cite a rule by its number.
 - **R7 — No-ops.** Cut a sentence that does not change behaviour versus the model default. When unsure, keep it and say so in the session notes.
 - **R8 — Attribution.** The skills are ours now (D1). Change `Vendored from` to `Adapted from <source> at <version> (<license>)`. Take the version from the current `<sub>` line or the eval note it links; for `mattpocock/skills` that is v1.2.3 (`docs/notes/mattpocock-skills-eval.md:3`). If no version is recorded, ask the user. Drop re-pull and re-apply instructions. Keep each `LICENSE` file. Keep the `<sub>` line itself; it is a kit convention. Change the skill's `README.md` row from "Vendored" to "Adapted" in the same session.
 
-Findings in the session docs are the reviewers' inferences from reading, not from running the skills. Line numbers refer to commit `dec444e`; each finding quotes a few words so it can be found after earlier edits shift lines.
+Findings in the session docs are the reviewers' inferences from reading, not from running the skills. Line numbers refer to commit `dec444e`; each finding quotes a few words so it can be found after earlier edits shift lines. The 2026-12 prompt audit ([`docs/notes/prompt-audit-2026-12.md`](../notes/prompt-audit-2026-12.md)) fixed some of these findings in its own change. The session docs list only what remains, and they quote the current text where the audit reworded a line.
 
 ## Acceptance procedure
 

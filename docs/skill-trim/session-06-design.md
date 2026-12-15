@@ -32,7 +32,6 @@
    - Supersede-never-edit is at `:36`, `:42` and `:46`. Keep one (R5).
    - `:27` repeats template `:20` (R5, R6). `:35` "House style" (R1). `:41` no-commit (R1). `:44-46` "The core" (R2).
 6. **`domain-modeling`.**
-   - Defect: `:55` says `decision-record` uses "the same three-part test: hard to reverse, surprising without context, the result of a real trade-off". `decision-record:25` uses a different test. Cut the clause and leave the pointer.
    - `:11-13` "Why a glossary" (R2). `:9` "Use this skill when you change the model…" is invocation advice for a user-invoked skill (R3).
    - `:15-27` file structure repeats `CONTEXT-FORMAT.md:32-60`, including "create lazily" (R5).
    - `:57-60` Composition describes other skills; `docs/user-invoked-skills.md:10` has it (R2).
