@@ -1,5 +1,5 @@
 @~/dot-agents/AGENTS.md
-@~/.claude/RTK.md
+@~/dot-agents/RTK.md
 
 # Claude Code
 
