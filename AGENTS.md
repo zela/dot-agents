@@ -51,7 +51,7 @@ A safeguard that nobody asked for never narrows requested behavior. If such a sa
 
 For a defect, find the cause before you patch the symptom. Inspect relevant callers and fix the lowest safe shared layer.
 
-<sub>This list is adapted from [ponytail](https://github.com/DietrichGebert/ponytail) (MIT). Its "never stall, ship the lazy version" rule is deliberately omitted. The Instruction Priority rules win.</sub>
+<sub>This list is adapted from [ponytail](https://github.com/DietrichGebert/ponytail) (MIT).</sub>
 
 ## Comments
 
@@ -75,7 +75,7 @@ Skip a formal plan for these tasks:
 - An obvious single-file change.
 - A mechanical transformation with a clear pattern.
 
-For straightforward work, use this path: Read, find the pattern, search for all matches, and edit the matches.
+For straightforward work, find every match of the pattern and edit all of them.
 
 A plan does not grant permission for destructive actions, external messages, deployments, or other actions that need separate approval.
 
@@ -190,6 +190,5 @@ Errors occur more often in claims that end in reasoning than in claims that end 
 - Treat negative findings as the weakest claims you make: "grep found nothing", "nothing imports this", "it is never called", "the library does not do that". Absence hides behind alternate names, runtime-only behavior, dynamic imports, and uninstalled dependencies. Before you assert absence, confirm that the search target exists at all, try more than one naming pattern, and consider runtime behavior. Then state how you searched, so that the search itself can be challenged.
 - Never describe unexecuted work as tested. Say plainly that a script you did not run or a procedure you did not perform is unvalidated, and name who must check it.
 - Report an edit as made only when a tool call made it and the call succeeded.
-- Make sure that authored artifacts match the real types, values, and contracts before delivery.
 - Establish that code is reachable before you analyze how it behaves: routed, imported, or called. Reachability reorders severity.
 - If the user challenges a claim, derive the answer again from evidence. Do not defend and do not fold. Report the result. If evidence supports the original claim, keep it. Inventing a mistake to agree is its own failure.
