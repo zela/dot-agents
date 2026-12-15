@@ -72,7 +72,7 @@ If a spec exists, run one more subagent in parallel with the review. Give it the
 - The behavior that the spec did not ask for
 - The requirements that look implemented but wrong
 
-Ask for 400 words or fewer. If there is no spec, say so in Step 5.
+If there is no spec, say so in Step 5.
 
 ## Step 3 — Draft comments
 
@@ -170,9 +170,7 @@ If the user also asks for the MR description, write it to `docs/mr-<IID>-descrip
 ~~~markdown
 ## Summary
 
-<the smallest view that makes the point: pseudocode for logic, a call tree for
-control flow, a shallow file tree for a refactor, a diff-sketch when the shape
-already exists, Mermaid for interaction>
+<the smallest view that makes the point: pseudocode for logic, a call tree for control flow, a shallow file tree for a refactor, a diff-sketch when the shape already exists, Mermaid for interaction>
 
 ## Evidence
 
@@ -181,11 +179,9 @@ already exists, Mermaid for interaction>
 
 ## Merge danger
 
-**Door:** one-way or two-way. A two-way door rolls back cheaply. Destructive
-migrations and hard-to-reverse decisions are one-way.
+**Door:** one-way or two-way. A two-way door rolls back cheaply. Destructive migrations and hard-to-reverse decisions are one-way.
 
-**Blast radius:** <one word, then what it touches: layout shift, consumers,
-mobile, a shared type>
+**Blast radius:** <one word, then what it touches: layout shift, consumers, mobile, a shared type>
 ~~~
 
 Do not write a preamble. If the repo has a `CONTEXT.md`, use its terms. A screenshot is the best evidence for a visual change. For all other changes, the best evidence is a test that failed and now passes.

@@ -19,7 +19,7 @@ If the redacted output is not enough to diagnose the bug, say so and ask the use
 
 This phase is the skill. Everything after it is mechanical. If you have a tight pass/fail signal that goes red on this bug, you will find the cause. Bisection, hypothesis tests, and instrumentation all consume that signal. Without it, no amount of code reading saves you.
 
-Spend most of your effort here. Be aggressive. Be creative. Do not give up.
+Spend most of your effort here. If one kind of loop fails, try the next one in the list that follows.
 
 ### Ways to build one, in this order
 

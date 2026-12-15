@@ -1,6 +1,6 @@
 # Verification checklist
 
-Run this pass on every draft before you deliver it. The checks are ordered from mechanical to judgment.
+Run this pass for a full audit. The checks are ordered from mechanical to judgment.
 
 ## Mechanical checks (searchable)
 

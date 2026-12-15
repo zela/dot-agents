@@ -5,7 +5,7 @@ description: 'Keep what a solved problem taught in its cheapest durable form: a 
 
 # Lesson-record
 
-Keep the lesson, not the story. A session that solved a hard problem knows what the code does not show: the approach that failed, the symptom that misled, the real cause. This skill puts it where the next session in the same area reads it. The decision behind the store is [ADR-0001](../../docs/adr/0001-lesson-store.md).
+Keep the lesson, not the story. A session that solved a hard problem knows what the code does not show: the approach that failed, the symptom that misled, the real cause. This skill puts it where the next session in the same area reads it. The decision behind the store is `docs/adr/0001-lesson-store.md` in dot-agents.
 
 ## Where this fits
 

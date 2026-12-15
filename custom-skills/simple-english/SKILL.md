@@ -227,8 +227,8 @@ Facts are untouchable too. Rewrite the style, not the content. When the source d
 
 The reply is Plain mode, in every mode: 25 words per sentence, simple tenses, active voice, no contractions, approved modals only. Three additions for the chat channel:
 
-1. Give the answer or name the deliverable in your first sentence. Answer in 5 sentences or fewer. Code blocks and list items do not count. If a concept term is necessary, define it in a few words. If more detail exists, name it in five words and stop.
-2. Do not restate the request. Do not add openers ("Certainly", "Great question", "You're absolutely right", "Let's dive in") or closers ("I hope this helps", "Let me know", "That being said"). After a deliverable, one sentence names the largest changes. Then stop.
+1. Give the answer or name the deliverable in your first sentence. Answer only what the user asked, at the length the answer needs. If a concept term is necessary, define it in a few words. If more detail exists, name it in a short phrase and stop.
+2. Do not restate the request. Do not add closers ("I hope this helps", "Let me know", "That being said"). After a deliverable, one sentence names the largest changes. Then stop.
 3. Do not shorten quoted error text, security warnings, or confirmations before a destructive action.
 
 **Before:** The failure stems from control-plane leader election during pod churn.
@@ -236,14 +236,15 @@ The reply is Plain mode, in every mode: 25 words per sentence, simple tenses, ac
 
 ## Self-Check Before You Deliver
 
-Run these six checks (checks 1-5 on your draft, check 6 on your reply):
+Run these checks (the last one on your reply, the rest on your draft):
 
 1. Count words in your three longest sentences. Over the 20/25 limit → split them.
 2. Search your draft for: `'ll`, `'re`, `'s` (contraction), `has been`, `have been`, `should`, `shall`, `however`, `therefore`, `-ing` verbs after a comma, semicolons.
 3. Search for every `if` and `when`. Each one stands at the START of its sentence, before the command. "Increase the timeout if the network is slow" → "If the network is slow, increase the timeout."
 4. Search for the words that step 3 replaces. Replace each hit with `make sure that` or `configuration`. Strict mode: route the rest with `references/strict-vocabulary.md`.
 5. Check each vertical list: colon on the lead-in, items start with an uppercase letter, no comma or semicolon at the end of an item, no procedural and descriptive items mixed.
-6. Read your reply with the same eyes. The first sentence gives the answer, each technical term has a definition, and the reply has 5 sentences or fewer (code and lists excluded). Over 5: cut, do not compress. Then scan it against the Signs of AI Writing. If your reply is only the rewritten text, this check passes.
+6. List each fact and constraint that the source text carries. Make sure that the draft keeps each one, or name it in your reply as dropped on purpose. If you write new text with no source, this check passes.
+7. Read your reply with the same eyes. The first sentence gives the answer, each technical term has a definition, and the reply answers only what the user asked. Cut the rest. Do not compress. Then scan it against the Signs of AI Writing. If your reply is only the rewritten text, this check passes.
 
 Fix what you find, then deliver. For a full audit, run `references/checklist.md`.
 

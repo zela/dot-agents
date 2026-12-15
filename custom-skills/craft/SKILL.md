@@ -5,7 +5,7 @@ description: Craft runs Shape checks before the first code edit (data shape, inp
 
 # Craft
 
-The red-green loop belongs to `tdd`. A bug belongs to `diagnosing-bugs`. Domain words belong to `domain-modeling`. For a one-line fix or a mechanical change, do step 3 only.
+The red-green loop belongs to `tdd`. A bug belongs to `diagnosing-bugs`. For domain words, suggest `domain-modeling` to the user. For a one-line fix or a mechanical change, do step 3 only.
 
 If `CONTEXT.md` exists, read it before step 1. Read the ADRs in `docs/adr/` for the area that you touch. Also read the lessons in `docs/lessons/` whose `applies_when` matches that area. If a lesson changes what you do, cite its path in the plan doc or the commit message.
 
@@ -30,7 +30,7 @@ Build in vertical slices with `tdd`: one test, one minimal implementation, then 
 When you are stuck:
 
 - **Name the premise.** If a second fix fails the same check, write the assumption that both fixes share in one sentence. Test that assumption directly, with a loop as in `diagnosing-bugs`. If the assumption is false, drop every fix that rests on it. Then try the next fix.
-- **Build the lever.** If the remaining work is many similar units that are not obvious at a glance, do one unit by hand. Write a script that produces that unit. Diff the script output against your hand-made unit until the two match. Then run the script on the rest. A long run goes to `run-state`.
+- **Build the lever.** If the remaining work is many similar units that are not obvious at a glance, do one unit by hand. Write a script that produces that unit. Diff the script output against your hand-made unit until the two match. Then run the script on the rest. For a long run, suggest `run-state` to the user.
 
 The step is done when the planned slices are green.
 

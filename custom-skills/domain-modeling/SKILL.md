@@ -52,12 +52,12 @@ When a term is resolved, update `CONTEXT.md` right there. Do not batch. Use the 
 
 ### Decisions go to decision-record
 
-When a hard-to-reverse choice with a real trade-off surfaces, do not record it here. Use `decision-record`, which writes an ADR under `docs/adr/`. Its test for when to write one is the same three-part test: hard to reverse, surprising without context, the result of a real trade-off.
+When a hard-to-reverse choice with a real trade-off surfaces, do not record it here. Use `decision-record`, which writes an ADR under `docs/adr/` and sets the test for when a choice needs one.
 
 ## Composition
 
 - With `grill-me`: it collects the terms that its rounds settle and offers to write them at the end. This skill is for a dedicated glossary pass that is too large for that list.
-- With `design-an-interface`, `multi-session-plan`, and `census`: they read `CONTEXT.md` for names and do not change it.
+- With other skills, such as `design-an-interface`: they read `CONTEXT.md` for names and do not change it.
 
 ---
 

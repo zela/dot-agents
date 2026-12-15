@@ -9,7 +9,7 @@ Write down the decision, not the discussion. At a design fork you weighed option
 
 ## Where this fits
 
-This is the missing write in the [skill flow](../../docs/notes/skill-flow.md): every phase persists its state except **Design**. `multi-session-plan` writes the plan, `run-state` writes its ledger, `census` writes findings, `ship-session` writes the as-built. But the decision that *shaped* all of them had no home. decision-record is that home.
+This is the **Design** write in the [skill flow](../../docs/notes/skill-flow.md). `multi-session-plan` writes the plan, `run-state` writes its ledger, `census` writes findings, `ship-session` writes the as-built, and decision-record writes the decision that shaped all of them.
 
 It composes with the design phase instead of duplicating it:
 
@@ -43,7 +43,7 @@ Write an ADR when a choice is **hard to reverse, load-bearing for later work, or
 
 ## The core, if you remember nothing else
 
-**One decision, one page, under `docs/adr/`. Record the real options, the trade-off you accepted, and the signal that proves you wrong. Then supersede, never rewrite. It is the Design phase finally writing to the doc backbone, so a decision survives the `/clear` and census reads it as by-design.**
+**One decision, one page, under `docs/adr/`. Record the real options, the trade-off you accepted, and the signal that proves you wrong. Then supersede, never rewrite. It is the Design phase writing to the doc backbone, so a decision survives the `/clear` and census reads it as by-design.**
 
 ---
 
