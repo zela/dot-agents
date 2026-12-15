@@ -13,12 +13,14 @@
 
 ## Decisions locked this session
 
-| Topic | Decision | Why |
-|-------|----------|-----|
-| <Code location> | <e.g. separate repo / monorepo package> | <rationale> |
-| <Data availability> | <real now / mock-first behind adapter> | <rationale> |
-| <Scope> | <Stage 1 deep, rest roadmap> | <rationale> |
-| <Build order> | <frontend-first / data-first> | <rationale> |
+- **<Code location>:** <e.g. separate repo / monorepo package>
+  - Why: <rationale>
+- **<Data availability>:** <real now / mock-first behind adapter>
+  - Why: <rationale>
+- **<Scope>:** <Stage 1 deep, rest roadmap>
+  - Why: <rationale>
+- **<Build order>:** <frontend-first / data-first>
+  - Why: <rationale>
 
 ## Session index
 
@@ -26,11 +28,13 @@
 
 **Status legend:** ☐ not started · ◐ in progress · ☑ done. Tick when a session's Acceptance checks pass; link the commit/PR in Notes.
 
-| # | Status | Doc | Goal | Milestone | Notes |
-|---|:---:|-----|------|-----------|-------|
-| 0 | ☐ | [session-00-<slug>](./session-00-<slug>.md) | <short goal> | <observable milestone> | |
-| 1 | ☐ | [session-01-<slug>](./session-01-<slug>.md) | <short goal> | <observable milestone> | |
-| … | ☐ | … | … | … | |
+- ☐ **0** [session-00-<slug>](./session-00-<slug>.md): <short goal>
+  - Milestone: <observable milestone>
+  - Notes:
+- ☐ **1** [session-01-<slug>](./session-01-<slug>.md): <short goal>
+  - Milestone: <observable milestone>
+  - Notes:
+- ☐ …
 
 Plus [<stage-n>-roadmap](./<stage-n>-roadmap.md) for later.
 
@@ -49,18 +53,24 @@ Plus [<stage-n>-roadmap](./<stage-n>-roadmap.md) for later.
 
 ## Risks & watch-items
 
-| Risk | Impact | Mitigation / where handled |
-|------|--------|----------------------------|
-| <e.g. data gaps / missing records> | <what breaks> | <policy + which session owns it> |
-| <whole-dataset requirement> | <partial-run dev mode gives wrong results> | <which sessions assert the full set> |
-| <volume / perf> | <build memory / bundle size> | <partitioning strategy> |
+- **<e.g. data gaps / missing records>**
+  - Impact: <what breaks>
+  - Handled by: <policy + which session owns it>
+- **<whole-dataset requirement>**
+  - Impact: <partial-run dev mode gives wrong results>
+  - Handled by: <which sessions assert the full set>
+- **<volume / perf>**
+  - Impact: <build memory / bundle size>
+  - Handled by: <partitioning strategy>
 
 ## Decisions log (ADR-lite)
 
-| # | Decision | Rationale | Revisit if… |
-|---|----------|-----------|-------------|
-| D1 | <decision> | <why> | <trigger to reconsider> |
-| D2 | <decision> | <why> | <trigger> |
+- **D1** <decision>
+  - Rationale: <why>
+  - Revisit if: <trigger to reconsider>
+- **D2** <decision>
+  - Rationale: <why>
+  - Revisit if: <trigger>
 
 ## How to use these docs
 

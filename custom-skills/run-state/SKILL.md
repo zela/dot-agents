@@ -20,14 +20,14 @@ Use it when the work has all three properties: Many similar steps (dozens to hun
 
 The migrate batches of an expand–contract refactor (see `multi-session-plan`) are the archetypal run: one unit per call-site batch, the project's gates green after each, the old form still in place until the contract step.
 
-Do not use it for a one-shot edit (the ladder says just do it), for genuinely novel per-step reasoning where history *is* the value, or to write a plan (that is `multi-session-plan`).
+Do not use it for a one-shot edit (do the edit directly), for genuinely novel per-step reasoning where history *is* the value, or to write a plan (that is `multi-session-plan`).
 
 ## The shape
 
 Three things in the model's context at any step — nothing else durable:
 
 1. **The immutable spec**. This is the procedure, written once, never edited mid-run. Usually a short doc: the steps, the invariants, the acceptance check. If it does not exist yet, write it first (or point at the `multi-session-plan` doc that already is it).
-2. **The current state file** — mutable, structured, the single source of truth. Use [assets/state-template.md](assets/state-template.md): invariants, cursor, a ledger row per unit, decisions, blockers, done-when.
+2. **The current state file** — mutable, structured, the single source of truth. Use [assets/state-template.md](assets/state-template.md): invariants, cursor, a ledger entry per unit, decisions, blockers, done-when.
 3. **The latest observation** — the result of the step you just ran (test output, the diff, the file you just read).
 
 ## The loop
@@ -36,7 +36,7 @@ Per unit of work:
 
 1. **Read** the spec + state file. Not the scrollback. Read the file. If you are resuming cold, this is *all* you get, and that is the point: if the file cannot tell you the next move, the file is underspecified. Fix it.
 2. **Act** on `Cursor → Next unit`. One unit. Do not batch five ahead in your head.
-3. **Patch the state file**. This is the only durable output. Flip the ledger row (`·` → `✓`/`⊘`/`⚠`), advance the cursor to the next unit, record any decision a later step depends on, if stuck, log a blocker. Keep patches small and the file well-formed. A malformed state file is the one failure that breaks resumption.
+3. **Patch the state file**. This is the only durable output. Flip the ledger entry (`·` → `✓`/`⊘`/`⚠`), advance the cursor to the next unit, record any decision a later step depends on, if stuck, log a blocker. Keep patches small and the file well-formed. A malformed state file is the one failure that breaks resumption.
 4. **Discard the reasoning.** Whatever you thought to get here does not go in the file — only the outcome does. The next step re-derives from state, not from your train of thought.
 5. At a natural batch boundary, **stop and offer `/clear`.** That is the moment the pattern pays off: durable state is on disk, so dropping the context costs nothing and the next batch starts lean.
 
@@ -51,7 +51,7 @@ Per unit of work:
 
 ## Scale it down
 
-A 12-item run does not need ceremony: the state file can be a single ledger table in a scratch doc, and "the spec" can be one sentence at the top. The discipline that matters at every size is the same. **Outcome to the file after each unit, reasoning discarded, next step re-derived from the file.** Reach for the full template only when the run is long enough that you will actually `/clear` partway through.
+A 12-item run does not need ceremony: the state file can be a single ledger list in a scratch doc, and "the spec" can be one sentence at the top. The discipline that matters at every size is the same. **Outcome to the file after each unit, reasoning discarded, next step re-derived from the file.** Reach for the full template only when the run is long enough that you will actually `/clear` partway through.
 
 ## The core, if you remember nothing else
 

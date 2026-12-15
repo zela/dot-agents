@@ -11,18 +11,19 @@ Standing whole-codebase review. Each row is a vetted finding; reconcile (`census
 
 ## Findings
 
-Ordered by leverage (severity ÷ effort, discounted by confidence and fix-risk). The verification-baseline finding and any security finding graded Severity HIGH float up. Rows marked `min` (minor / latent — real but too low-leverage to rank: LOW-confidence smells, provably-tiny-n complexity, defensive-only hardening with no current trigger) sort below the `— minor / latent —` cut line and are not weighed against the rows above. When they outnumber a handful, lift them into the **Minor / latent** section instead, so the ranked table stays scannable.
+Ordered by leverage (severity ÷ effort, discounted by confidence and fix-risk). The verification-baseline finding and any security finding graded Severity HIGH float up. Rows marked `min` (minor / latent — real but too low-leverage to rank: LOW-confidence smells, provably-tiny-n complexity, defensive-only hardening with no current trigger) sort below the `— minor / latent —` cut line and are not weighed against the rows above. When they outnumber a handful, lift them into the **Minor / latent** section instead, so the ranked list stays scannable.
 
-| # | Status | Finding | Cat | Sev | Effort | Risk | Conf | Found@ |
-|---|--------|---------|-----|-----|--------|------|------|--------|
-| 001 | · | <title> → `findings/001-<slug>.md` | sec | HIGH | S | LOW | HIGH | `<commit>` |
-| 002 | · | <title> → `findings/002-<slug>.md` | perf | MED | M | MED | MED | `<commit>` |
-| — minor / latent — | | | | | | | | |
-| 014 | min | <title> → `findings/014-<slug>.md` | perf | LOW | S | LOW | LOW | `<commit>` |
+- `001` · <title> → `findings/001-<slug>.md`
+  - sec, Sev HIGH, Effort S, Risk LOW, Conf HIGH, found @ `<commit>`
+- `002` · <title> → `findings/002-<slug>.md`
+  - perf, Sev MED, Effort M, Risk MED, Conf MED, found @ `<commit>`
+- — minor / latent —
+- `014` min <title> → `findings/014-<slug>.md`
+  - perf, Sev LOW, Effort S, Risk LOW, Conf LOW, found @ `<commit>`
 
 ## Minor / latent (optional — only when `min` findings outnumber a handful)
 
-Lift the `min` rows here when they clutter the table above. Flat and unranked — each still has its `findings/NNN-*.md` and is still reconciled; they just don't compete for the top. Distinct from the two sections below: **Direction** is forward options (not defects), **Considered and rejected** is things checked and found *not* to be findings. `⊘` retired rows stay in the table with their marker — retired is dead-but-kept, a different axis from minor-but-live.
+Lift the `min` rows here when they clutter the list above. Flat and unranked — each still has its `findings/NNN-*.md` and is still reconciled; they just don't compete for the top. Distinct from the two sections below: **Direction** is forward options (not defects), **Considered and rejected** is things checked and found *not* to be findings. `⊘` retired rows stay in the ranked list with their marker — retired is dead-but-kept, a different axis from minor-but-live.
 
 - `NNN` min <title> → `findings/NNN-<slug>.md` — <one clause>.
 

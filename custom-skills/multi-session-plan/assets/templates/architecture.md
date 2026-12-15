@@ -2,13 +2,16 @@
 
 ## Stack
 
-| Layer | Technology | Notes |
-|-------|-----------|-------|
-| <Frontend> | <e.g. Astro + Preact> | <why / constraints> |
-| <Hosting> | <e.g. Cloudflare Pages> | <deploy command> |
-| <Data processing> | <e.g. TypeScript ETL via tsx> | <build-time / runtime> |
-| <Validation> | <e.g. Zod> | <where applied> |
-| <Tests / lint> | <e.g. Vitest, ESLint+Prettier> | <conventions to match> |
+- **<Frontend>:** <e.g. Astro + Preact>
+  - <why / constraints>
+- **<Hosting>:** <e.g. Cloudflare Pages>
+  - <deploy command>
+- **<Data processing>:** <e.g. TypeScript ETL via tsx>
+  - <build-time / runtime>
+- **<Validation>:** <e.g. Zod>
+  - <where applied>
+- **<Tests / lint>:** <e.g. Vitest, ESLint+Prettier>
+  - <conventions to match>
 
 ## Repo layout (target)
 
@@ -38,9 +41,8 @@
 
 ## Environment / secrets
 
-| Var | Purpose | Source |
-|-----|---------|--------|
-| <NAME> | <what it's for> | <where it comes from; never commit> |
+- `<NAME>`: <what it's for>
+  - Source: <where it comes from; never commit>
 
 ## Deploy
 
@@ -53,7 +55,7 @@
 
 <Files in this repo or a sibling/monorepo to read and adapt — never import at runtime if it's a separate-ownership repo. Be concrete with paths.>
 
-| Need | Reference path | What to take |
-|------|----------------|--------------|
-| <e.g. data client> | <path> | <pattern to vendor/copy> |
-| <conventions> | <path> | <config to mirror> |
+- **<e.g. data client>:** `<path>`
+  - Take: <pattern to vendor/copy>
+- **<conventions>:** `<path>`
+  - Take: <config to mirror>

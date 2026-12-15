@@ -15,12 +15,11 @@ Spec: [<procedure doc>](../<path-to-spec>.md) · Started: <YYYY-MM-DD> · Update
 - Next unit: <the very next thing to do — precise enough to act on cold>
 
 ## Ledger
-<!-- One row per unit of work. Status: · pending  → in progress  ✓ done  ⊘ skipped (reason)  ⚠ blocked -->
-| # | Unit | Status | Note |
-|---|------|--------|------|
-| 1 | <unit> | ✓ | <what changed / evidence> |
-| 2 | <unit> | → | |
-| 3 | <unit> | · | |
+<!-- One entry per unit of work. Status: · pending  → in progress  ✓ done  ⊘ skipped (reason)  ⚠ blocked -->
+- #1 <unit>: ✓
+  - <what changed / evidence>
+- #2 <unit>: →
+- #3 <unit>: ·
 
 ## Decisions
 <!-- Choices made mid-run that later steps depend on. Record the choice + why, once. -->
@@ -32,4 +31,4 @@ Spec: [<procedure doc>](../<path-to-spec>.md) · Started: <YYYY-MM-DD> · Update
 
 ## Done when
 <!-- The acceptance check that ends the run. Copy verbatim from the spec. -->
-- <e.g. all rows ✓ or ⊘, `pnpm test` green, no `oldApi(` left in src/>
+- <e.g. all entries ✓ or ⊘, `pnpm test` green, no `oldApi(` left in src/>

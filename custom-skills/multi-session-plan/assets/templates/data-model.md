@@ -2,7 +2,7 @@
 
 > Single source of truth for the shape of data the app/sessions exchange. Mock fixtures and real outputs both conform to it — that's what makes a mock → real swap cheap.
 >
-> Include this doc only when sessions share a data contract. Delete it for pure-UI or scripting plans.
+> Include this doc only when sessions share a data contract. Do not write it for pure-UI or scripting plans.
 
 ## Reconciliation decisions
 
@@ -24,10 +24,8 @@ interface <Entity> {
 
 ## Artifact / file layout
 
-| File | Contents |
-|------|----------|
-| `<name>.json` | <shape> |
-| `<dir>/` | <intermediate, not consumed by the app> |
+- `<name>.json`: <shape>
+- `<dir>/`: <intermediate, not consumed by the app>
 
 Fixtures mirror these filenames so the loader switches source by directory only.
 
@@ -37,8 +35,7 @@ Fixtures mirror these filenames so the loader switches source by directory only.
 
 ## Source → canonical mapping (for porting)
 
-<If porting from a prototype, a field-by-field table reduces guesswork.>
+<If porting from a prototype, a field-by-field list reduces guesswork.>
 
-| Source field | Canonical | Note |
-|--------------|-----------|------|
-| <old> | <new> | <transform> |
+- `<old>` → `<new>`
+  - <transform>

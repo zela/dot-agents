@@ -11,7 +11,7 @@ A small, navigable set of markdown files under `docs/` that a team (or a sequenc
 
 ```
 docs/
-├── 00-overview.md        # index: status table, dependency graph, risks, decisions log
+├── 00-overview.md        # index: status list, dependency graph, risks, decisions log
 ├── architecture.md       # stack, repo layout, data flow, env, reuse pointers
 ├── data-model.md         # canonical types/schemas + reconciliations  (omit if no shared data contract)
 ├── session-00-*.md       # one doc per session
@@ -26,7 +26,7 @@ Bundled templates live in `assets/templates/`. Read them when writing each doc a
 
 ## Why this shape works
 
-- **The overview is the single source of truth for status.** A checkbox table means anyone can glance and know what is done. Keeping plans *executable across sessions* is the whole point. Sessions lose context, so the docs must carry it.
+- **The overview is the single source of truth for status.** A checkbox list means anyone can glance and know what is done. Keeping plans *executable across sessions* is the whole point. Sessions lose context, so the docs must carry it.
 - **Sessions are uniform** (same seven headings) so executing one is muscle memory, and **scoped to roughly one working block** so they finish.
 - **The dependency graph prevents false linearity.** Most plans look like a straight chain but are not. Surfacing what is parallel lets work proceed on independent tracks. It also shows the true bottleneck session.
 - **The decisions log (ADR-lite) captures *why*,** so a later session does not re-litigate a settled trade-off, and a wrong call is easy to find and revisit.
@@ -52,7 +52,7 @@ Before sequencing, surface the choices that genuinely reshape the work, and ask 
 - **Scope depth** — how many stages get detailed now vs left as a lighter roadmap?
 - **Build order** — **frontend-first** (reach a clickable UI on fixtures early, then back it with real data behind a stable contract) or **data-first** (pipeline produces real outputs, then UI consumes them)? Frontend-first gives visible progress and makes sure the UX works early. Data-first surfaces real numbers and data-shape problems early. Pick per the project's main risk.
 
-Use `AskUserQuestion` for these — they are real forks, and recommend a default with reasoning. Record each answer in the decisions log.
+Ask the user about these, because they are real forks. Recommend a default with reasoning. Record each answer in the decisions log.
 
 ### 3. Fix the shared contract (if any)
 
@@ -90,7 +90,7 @@ Then write the acceptance against that trace:
 
 ### 6. Maintain the plan
 
-This skill also edits existing plans. When a session completes, **tick its box in the overview table** (`☐` → `☑`) and add the commit/PR link in the Notes column. When scope shifts: add or split a session doc, update the dependency graph, and append to the decisions log rather than silently rewriting history. The log keeps the history. The rest of the plan keeps the current truth.
+This skill also edits existing plans. When a session completes, **tick its box in the overview's session index** (`☐` → `☑`) and add the commit/PR link to its Notes line. When scope shifts: add or split a session doc, update the dependency graph, and append to the decisions log rather than silently rewriting history. The log keeps the history. The rest of the plan keeps the current truth.
 
 When a decision replaces a behavior, grep every plan doc for the old condition's terms: names, values, status codes, thresholds. Change each passage that still states the old behavior, the acceptance items included. The plan is a living document. Its value is that it always reflects reality.
 
@@ -100,7 +100,7 @@ When a decision replaces a behavior, grep every plan doc for the old condition's
 
 ## Adapting to scale
 
-Match the ceremony to the project. A 3-session feature does not need a risks register or a data-model doc — an overview with a status table plus three session docs is plenty. A multi-stage greenfield build wants the full set. Start with the overview + session docs. Add architecture / data-model / roadmap / risks only when they are carrying weight. When in doubt, fewer docs that stay current beat a thorough set that goes stale.
+Match the ceremony to the project. A 3-session feature does not need a risks register or a data-model doc — an overview with a status list plus three session docs is plenty. A multi-stage greenfield build wants the full set. Start with the overview + session docs. Add architecture / data-model / roadmap / risks only when they are carrying weight. When in doubt, fewer docs that stay current beat a thorough set that goes stale.
 
 ---
 
