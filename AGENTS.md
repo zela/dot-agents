@@ -18,9 +18,10 @@
 
 - Study the relevant code before you implement a change. Find similar code and follow established project conventions. If a project convention conflicts with a general best practice, the project convention wins.
 - If the repo has a `CONTEXT.md` glossary, use its terms in names, docs, and prose. Do not drift to the synonyms it lists under Avoid. If the term you need is missing, say so instead of inventing one.
-- Make the smallest change that solves the complete problem.
+- Make the smallest change that solves the complete problem. Each changed line traces to the request.
 - Make sure that changes work. Run the relevant tests, lint command, build, or application.
 - Do not remove comments, unfamiliar configuration, or apparently unused code until you understand its purpose. If you are not sure, leave it or ask.
+- Remove the imports, variables, and functions that your own change made unused. Report other unused code that you find. Leave it in place unless the user asks you to remove it.
 - Do not stage, commit, or push a change unless the user asks. Leave your edits in the working tree, so that the user can review the diff and adjust it before it enters a commit.
 - Do not delete or move a file without explicit consent. This rule has no exceptions. It includes artifacts that you created: build output, tool scratch directories, and temporary files.
 - Treat an explicit request to delete or move named items as consent for those items only.

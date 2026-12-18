@@ -2,7 +2,7 @@
 
 Last cut review: 2026-12-08. See `README.md` § Cutting a rule.
 
-Notes checked for rows: `show-me-blueprint` (2026-09-02), `gstack` (2026-12-07).
+Notes checked for rows: `show-me-blueprint` (2026-09-02), `gstack` (2026-12-07), `karpathy-skills` (2026-12-17).
 
 Each row is a rule or a skill that a harvest added to the kit. A row is due for a cut review 90 days after it was added, then 90 days after each review that kept it. The decision is [ADR-0002](adr/0002-cut-harvest-rules-without-evidence.md).
 
@@ -137,6 +137,22 @@ Not in the ledger:
   - Safety: no
   - Due: 2027-03-07
   - Evidence: not reviewed yet
+- **karpathy-1 · Each changed line traces to the request**
+  - Lives in: `AGENTS.md` § Build Right
+  - Source: [karpathy-skills](notes/karpathy-skills-eval.md) Outcome, approved 2026-12-17
+  - Catches: drive-by reformatting or refactoring mixed into a requested change.
+  - Signature: none
+  - Safety: no
+  - Due: 2027-03-17
+  - Evidence: not reviewed yet
+- **karpathy-2 · Clean up what your own change made unused, and report the rest**
+  - Lives in: `AGENTS.md` § Build Right
+  - Source: [karpathy-skills](notes/karpathy-skills-eval.md) Outcome, approved 2026-12-17
+  - Catches: unused imports left behind by the agent's own change, or unrelated dead code deleted in passing.
+  - Signature: `(?i)now[- ]unused|(unused|dead) (code|imports?|helpers?|functions?|exports?)[^.]{0,60}(left|kept|leave|report)`
+  - Safety: no
+  - Due: 2027-03-17
+  - Evidence: not reviewed yet. Baseline from before the rule, executed on 2026-12-17: `rule-evidence.py --since 2026-06-01` with the signature gave 28 hits outside `dot-agents` and `tmp`, from 2026-08-21 to 2026-12-16. Four are `tool:Agent` prompts. The other 24 are agents that removed a now-unused import or reported a now-unused symbol. So a hit alone does not show that the rule fired. Compare the rate after 2026-12-17 with this baseline of about 24 hits in four months, and look for a pre-existing dead symbol that was reported and kept.
 
 ## Cut
 
