@@ -22,6 +22,25 @@ Measured 2026-09-09 by feeding PreToolUse payloads to `rtk hook claude` directly
 
 A redirect to a file makes the whole compound command run raw, so the redirect-then-grep form bypasses the filter on both halves. The file write costs no context, and only the grep result comes back. Run as a separate call, the `grep` becomes `rtk grep` and is filtered.
 
+## Refused calls in auto mode
+
+Auto mode reviews the calls of a response before the hooks run. If the hook then rewrites a call, the review no longer covers the later calls in that response, and Claude Code refuses those that need a review. The [hooks docs](https://code.claude.com/docs/en/hooks.md#pretooluse-updatedinput-in-auto-mode) describe this. There are two refusal texts: "a hook changed this call's input after auto mode reviewed it" and "another call in this response was changed after auto mode reviewed it". The first one does not say that an earlier call matters.
+
+Measured 2026-12-25 with Claude Code 2.1.352 and rtk 1.0.1:
+
+- Two `cd … && git log … && python3 …` calls in one response: the second was refused.
+- Three calls of the same shape with the `rtk` prefix already in place: all ran.
+- `rtk git diff … > file`: the file got 39 of 53 hunks. The same command without the prefix wrote all 53, so a call that redirects must not get the prefix.
+- Two plain calls, `git log` and `git status`: both ran. Probably a simple read-only command needs no review.
+- Transcripts of the last 21 days: 417 refused calls in 355 responses. 413 of them came after a call that the hook rewrites. Calls sent alone: 3 refusals in about 15,000 responses.
+
+Rejected fixes:
+
+- The hook returns `permissionDecision: "allow"` with the rewrite. The rewritten commands then skip the review.
+- The hook does nothing in auto mode. Almost all sessions use auto mode, so this removes rtk.
+
+In the same 21 days, rtk reported 2.0M tokens saved of 13.7M (15%). A third of the saved tokens came from 20 commands. Count the refusals again after 2027-01-08. If they did not decrease, decide whether rtk is worth keeping.
+
 ## Tee files
 
 When rtk truncates or heavily filters, it writes the complete output to `~/Library/Application Support/rtk/tee/<unix-ts>_<cmd>.log` and prints that path inline as `[full output: …]`. Grepping that file avoids a second run of a test suite or a build.
