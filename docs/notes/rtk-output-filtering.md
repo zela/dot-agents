@@ -39,7 +39,13 @@ Rejected fixes:
 - The hook returns `permissionDecision: "allow"` with the rewrite. The rewritten commands then skip the review.
 - The hook does nothing in auto mode. Almost all sessions use auto mode, so this removes rtk.
 
-In the same 21 days, rtk reported 2.0M tokens saved of 13.7M (15%). A third of the saved tokens came from 20 commands. Count the refusals again after 2027-01-08. If they did not decrease, decide whether rtk is worth keeping.
+## Decision: no hook, explicit use only
+
+Decided 2026-12-30. The `rtk hook claude` entry is removed from `~/.claude/settings.json`. The sections above describe the behavior with the hook on. The savings did not justify the refused calls and the false negatives:
+
+- `rtk gain` since 2026-10-01: 3.2M tokens saved of 20.9M (15%). Since 2026-12-24: about 4%.
+- About 70% of the commands logged since 2026-12-24 ran through `rtk proxy`, which does not filter. The sessions wrote that prefix themselves.
+- About 60% of all logged commands saved nothing. `grep` saved about 10% and `read` about 17%. `ls` saved 65% to 81%, and eslint and `ps aux` about 99%.
 
 ## Tee files
 
